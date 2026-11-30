@@ -31,6 +31,93 @@ CURSOS = {
 }
 
 
+ROTULOS = {
+    "Marital Status": "Estado civil", "Application mode": "Modo de candidatura",
+    "Application order": "Ordem de candidatura", "Course": "Curso",
+    "Daytime/evening attendance": "Turno", "Previous qualification": "Qualificação anterior",
+    "Previous qualification (grade)": "Nota da qualificação anterior", "Nacionality": "Nacionalidade",
+    "Mother's qualification": "Escolaridade da mãe", "Father's qualification": "Escolaridade do pai",
+    "Mother's occupation": "Profissão da mãe", "Father's occupation": "Profissão do pai",
+    "Admission grade": "Nota de admissão", "Displaced": "Deslocado",
+    "Educational special needs": "Necessidades especiais", "Debtor": "Devedor",
+    "Tuition fees up to date": "Mensalidade em dia", "Gender": "Gênero",
+    "Scholarship holder": "Bolsista", "Age at enrollment": "Idade no ingresso",
+    "International": "Internacional", "Unemployment rate": "Desemprego", "Inflation rate": "Inflação",
+    "GDP": "PIB",
+}
+SEMESTRE = {"credited": "creditadas", "enrolled": "inscritas", "evaluations": "avaliações",
+            "approved": "aprovadas", "grade": "nota média", "without evaluations": "sem avaliação"}
+
+
+def rotulo(col):
+    if col in ROTULOS:
+        return ROTULOS[col]
+    sem = "1º sem." if "1st" in col else "2º sem."
+    return f"{SEMESTRE[col[col.index('(') + 1:-1]].capitalize()} ({sem})"
+
+
+def estrutura(X, y, idx_train, first_sem, second_sem):
+    """Blocos de atributos, checagens de qualidade, amostra da tabela e médias por classe."""
+    macro = ["Unemployment rate", "Inflation rate", "GDP"]
+    ingresso = [c for c in rx.ENTRY if c not in macro]
+    blocos = [
+        {"nome": "Ingresso e perfil", "uso": "cenários A e B", "colunas": ingresso},
+        {"nome": "Economia do país", "uso": "cenários A e B", "colunas": macro},
+        {"nome": "1º semestre", "uso": "só no cenário B", "colunas": first_sem},
+        {"nome": "2º semestre", "uso": "fora (chegaria tarde)", "colunas": second_sem},
+    ]
+    assert sum(len(b["colunas"]) for b in blocos) == X.shape[1]
+    for b in blocos:
+        b["colunas"] = [{"nome": rotulo(c), "original": c, "codigo": c in rx.NOMINAL} for c in b["colunas"]]
+
+    g = X[rx.GRADE_1ST]
+    checagens = {
+        "linhas": int(len(X)), "colunas": int(X.shape[1]),
+        "ausentes": int(X.isna().sum().sum()), "duplicadas": int(X.duplicated().sum()),
+        "inteiras": int((X.dtypes == "int64").sum()), "decimais": int((X.dtypes == "float64").sum()),
+        "nacionalidade_topo": round(float(X["Nacionality"].value_counts(normalize=True).iloc[0]), 3),
+        "nota_zero": int((g == 0).sum()), "nota_entre_0_e_10": int(((g > 0) & (g < 10)).sum()),
+        "codigos": {rotulo(c): int(X[c].nunique()) for c in rx.NOMINAL},
+    }
+
+    # Amostra só do treino: um aluno de cada situação e um com nota 0.
+    cols = ["Course", "Marital Status", "Age at enrollment", "Admission grade", "Tuition fees up to date",
+            "Curricular units 1st sem (approved)", rx.GRADE_1ST]
+    Xtr, ytr = X.loc[idx_train], y.loc[idx_train]
+    linhas = [Xtr[(ytr == "Dropout") & (Xtr[rx.GRADE_1ST] == 0)].sample(1, random_state=5).index[0]]
+    for cls, seed in [("Graduate", 4), ("Dropout", 2), ("Enrolled", 6), ("Graduate", 9)]:
+        linhas.append(Xtr[(ytr == cls) & (Xtr[rx.GRADE_1ST] > 0)].sample(1, random_state=seed).index[0])
+    amostra = {
+        "colunas": [rotulo(c) for c in cols] + ["Situação (alvo)"],
+        "linhas": [[float(X.at[i, c]) for c in cols] + [y.at[i]] for i in linhas],
+    }
+
+    indicadores = [
+        ("Curricular units 1st sem (approved)", "Aprovadas no 1º sem.", 2),
+        ("Curricular units 1st sem (grade)", "Nota no 1º sem. (com zeros)", 2),
+        ("Tuition fees up to date", "Mensalidade em dia", 2),
+        ("Debtor", "Devedor", 2),
+        ("Scholarship holder", "Bolsista", 2),
+        ("Age at enrollment", "Idade no ingresso", 1),
+        ("Admission grade", "Nota de admissão", 1),
+    ]
+    medias = X.assign(T=y).groupby("T")[[c for c, _, _ in indicadores]].mean()
+    tabela = [{"nome": nome, "casas": casas, "proporcao": X[c].nunique() == 2,
+               "valores": {k: round(float(medias.at[k, c]), 3) for k in rx.LABELS}}
+              for c, nome, casas in indicadores]
+    return {"blocos": blocos, "checagens": checagens, "amostra": amostra, "medias_tabela": tabela}
+
+
+def busca():
+    """Grades de hiperparâmetros e quantos treinos a busca fez."""
+    grades = {}
+    for nome, (_, grade) in rx.model_specs().items():
+        n = int(np.prod([len(v) for v in grade.values()]))
+        grades[nome] = {"grade": {k.replace("model__", ""): [str(v) if v is not None else "sem limite" for v in vals]
+                                  for k, vals in grade.items()}, "configuracoes": n}
+    return grades
+
+
 def exportar_modelo(B, y, idx_train):
     best = pd.read_csv(rx.OUT / "cv_comparison.csv")
     row = best[(best.scenario == "B_ingresso_mais_1o_semestre") & (best.model == "LogisticRegression")].iloc[0]
@@ -86,6 +173,15 @@ def exportar_modelo(B, y, idx_train):
         "categorico": categorico,
         "nota_zero_vira_ausente": rx.GRADE_1ST,
     }
+    # Tamanho de cada etapa da preparação, para o slide do Pipeline.
+    tamanhos = {
+        "entrada": len(num_cols) + len(cat_cols), "numericas": len(num_cols), "codigos": len(cat_cols),
+        "indicadores": len(indicadores), "saida_numerica": len(scaler.mean_),
+        "saida_onehot": len(names) - len(scaler.mean_), "total": len(names),
+        "por_codigo": [{"coluna": rotulo(c["coluna"]), "codigos": len(c["mapa"]),
+                        "colunas": len(set(c["mapa"].values()))} for c in categorico],
+    }
+    modelo["tamanhos"] = tamanhos
 
     # Casos de conferência: o JS precisa reproduzir estas probabilidades.
     Xtr = B.loc[idx_train]
@@ -111,9 +207,10 @@ def exportar_modelo(B, y, idx_train):
 
 def main():
     X, y = rx.load_data()
-    A, B, _, _ = rx.feature_sets(X)
+    A, B, first_sem, second_sem = rx.feature_sets(X)
     idx_train, _ = rx.split(X, y)
     modelo, conferencia, base = exportar_modelo(B, y, idx_train)
+    est = estrutura(X, y, idx_train, first_sem, second_sem)
 
     g = X[rx.GRADE_1ST]
     contagem, bordas = np.histogram(g, bins=np.arange(0, 20.5, 0.5))
@@ -136,6 +233,10 @@ def main():
             ["Curricular units 1st sem (approved)", "Tuition fees up to date", "Age at enrollment"]
         ].mean().round(2).to_dict(),
         "cv": tab(cv, ["scenario", "model", "cv_macro_f1_mean", "cv_macro_f1_std"]),
+        "melhores": cv[["scenario", "model", "best_params"]].to_dict(orient="records"),
+        "grades": busca(),
+        "n_treino": int(len(idx_train)), "n_teste": int(len(X) - len(idx_train)),
+        **est,
         "cv_v1": tab(v1, ["scenario", "model", "cv_macro_f1_mean", "test_macro_f1"]),
         "folds": tab(folds, ["scenario", "model", "fold", "macro_f1"]),
         "sensibilidade": tab(sens, ["analise", "scenario", "model", "cv_original", "cv_macro_f1_mean"]),

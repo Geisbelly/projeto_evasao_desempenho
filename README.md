@@ -72,8 +72,9 @@ Abra `notebooks/01_analise_e_modelagem.ipynb` e depois `notebooks/02_analise_sen
 A apresentação de 12/12 fica em `docs/` e é publicada pelo GitHub Pages: https://geisbelly.github.io/projeto_evasao_desempenho/
 
 - Navegação: setas ou espaço; `N` abre o roteiro de cada slide; `F` deixa em tela cheia.
-- Os gráficos leem os arquivos de `results/`, sem números digitados à mão.
-- O slide 13 é um simulador: mexendo nos controles, a página calcula a probabilidade de cada situação no navegador. O modelo da demo é a Regressão Logística do cenário B (macro-F1 de 0,684 na validação cruzada), não a Random Forest final, porque os pesos de uma regressão cabem num arquivo pequeno e a conta é fácil de refazer em JavaScript. Ao abrir o slide, a página confere 25 alunos do treino contra as probabilidades do scikit-learn.
+- 21 slides: a base e sua estrutura (blocos de colunas, checagens, amostra da tabela), exploração com tabela de médias, tratamento dos dados (Pipeline de 30 para 127 colunas), busca de hiperparâmetros, resultados, desafios e contornos, e limitações.
+- Os gráficos e tabelas leem os arquivos de `results/` e a base, sem números digitados à mão.
+- O slide 18 é um simulador: mexendo nos controles, a página calcula a probabilidade de cada situação no navegador. O modelo da demo é a Regressão Logística do cenário B (macro-F1 de 0,684 na validação cruzada), não a Random Forest final, porque os pesos de uma regressão cabem num arquivo pequeno e a conta é fácil de refazer em JavaScript. Ao abrir o slide, a página confere 25 alunos do treino contra as probabilidades do scikit-learn.
 - Funciona sem internet: basta abrir `docs/index.html` no navegador.
 
 Para regenerar `docs/dados.js` depois de rodar os experimentos:

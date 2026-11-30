@@ -12,7 +12,7 @@
 <div id="palco">
 
 <!-- 1. Capa -->
-<section class="slide capa" data-notas="<b>Abertura (30 s).</b> Apresentar o grupo e a pergunta: dá pra saber cedo quem vai evadir? Spoiler: o 1º semestre diz muito.">
+<section data-id="capa" class="slide capa" data-notas="<b>Abertura (30 s).</b> Apresentar o grupo e a pergunta: dá pra saber cedo quem vai evadir? Spoiler: o 1º semestre diz muito.">
   <div class="fita" style="right:150px; top:70px"></div>
   <p class="kicker entra">Projeto prático · Machine Learning · 2026/2</p>
   <h1 class="entra d1">Quem vai evadir?</h1>
@@ -27,7 +27,7 @@
 </section>
 
 <!-- 2. Os dados -->
-<section class="slide" data-notas="<b>Os dados (45 s).</b> Base pública da UCI, uma instituição de Portugal. Cada quadrado são uns 44 alunos. Metade conclui, um terço evade, 18% ainda está matriculado. Desbalanceado: por isso a métrica é macro-F1, que dá o mesmo peso às três classes.">
+<section data-id="classes" class="slide" data-notas="<b>Os dados (45 s).</b> Base pública da UCI, uma instituição de Portugal. Cada quadrado são uns 44 alunos. Metade conclui, um terço evade, 18% ainda está matriculado. Desbalanceado: por isso a métrica é macro-F1, que dá o mesmo peso às três classes.">
   <h2 class="entra">4.424 estudantes, três destinos</h2>
   <div style="display:flex; gap:90px; align-items:center; flex:1">
     <div class="waffle" id="waffle"></div>
@@ -36,15 +36,37 @@
   <p class="medio fraco entra d3">Base UCI 697 · uma instituição de Portugal · 36 atributos · <span class="marca">nenhum valor ausente</span></p>
 </section>
 
+<!-- A base -->
+<section data-id="estrutura" class="slide" data-notas="<b>A base (45 s).</b> 4.424 linhas, uma por estudante, e 36 colunas, todas numéricas. Conferimos: nenhum ausente, nenhuma linha duplicada. Clicar nos blocos: 21 colunas de ingresso e perfil, 3 da economia do país, 6 do 1º semestre e 6 do 2º. As tracejadas são códigos, não números de verdade. O 2º semestre fica fora dos modelos.">
+  <h2 class="entra">A base: <span id="dim-base">4.424 × 36</span></h2>
+  <div style="display:grid; grid-template-columns: 470px 1fr; gap:50px; flex:1; min-height:0">
+    <div style="display:flex; flex-direction:column">
+      <ul class="checagens" id="checagens"></ul>
+      <p class="fraco entra d4" style="font-size:22px; margin-top:auto"><span class="chip codigo" style="font-size:20px; padding:2px 10px">tracejado</span> = código: o número não tem ordem nem distância</p>
+    </div>
+    <div class="entra d2" style="display:flex; flex-direction:column; min-height:0">
+      <div class="blocos" id="blocos"></div>
+      <div class="colunas-bloco" id="colunas-bloco"></div>
+    </div>
+  </div>
+</section>
+
+<!-- A tabela -->
+<section data-id="tabela" class="slide" data-notas="<b>Como a tabela chega (45 s).</b> Cinco alunos reais do treino. Clicar nas colunas marcadas: curso e estado civil são códigos; mensalidade é 0 ou 1 e não sabemos quando foi registrada; a nota 0 do primeiro aluno não é nota, ele não aprovou nada; e a última coluna é o alvo, com três classes.">
+  <h2 class="entra">Como a tabela chega</h2>
+  <table class="tabela-dados entra d1" id="tabela-amostra"></table>
+  <p class="explica-cel" id="explica-col" style="margin-top:22px">Clique numa coluna marcada com <span class="alerta-ponto">!</span></p>
+</section>
+
 <!-- 3. A pergunta -->
-<section class="slide" data-notas="<b>A pergunta (45 s).</b> Dois cenários: A, só o que se sabe na matrícula; B, matrícula mais o 1º semestre. O 2º semestre fica fora dos dois: com ele a previsão chega tarde demais para ajudar alguém, e ficaria artificialmente fácil.">
+<section data-id="cenarios" class="slide" data-notas="<b>A pergunta (45 s).</b> Dois cenários: A, só o que se sabe na matrícula; B, matrícula mais o 1º semestre. O 2º semestre fica fora dos dois: com ele a previsão chega tarde demais para ajudar alguém, e ficaria artificialmente fácil.">
   <h2 class="entra">Quanto o 1º semestre acrescenta?</h2>
   <svg id="linha-tempo" viewBox="0 0 1300 520" style="width:1300px; height:520px"></svg>
   <p class="grande entra d4">Mesmos alunos, mesmos modelos. <span class="marca">A diferença entre B e A é a resposta.</span></p>
 </section>
 
 <!-- 4. O zero -->
-<section class="slide" data-notas="<b>Exploração: o zero (1 min).</b> A coisa mais estranha da base. A nota do 1º semestre é a média das disciplinas aprovadas, então quem aprova tem 10 ou mais. Mesmo assim, 718 alunos têm nota 0: nenhum aprovou nada. Esse zero não é nota baixa, é 'sem nota'. 79% deles evadiram. Na preparação ele vira ausente e ganha uma coluna indicadora.">
+<section data-id="zero" class="slide" data-notas="<b>Exploração: o zero (1 min).</b> A coisa mais estranha da base. A nota do 1º semestre é a média das disciplinas aprovadas, então quem aprova tem 10 ou mais. Mesmo assim, 718 alunos têm nota 0: nenhum aprovou nada. Esse zero não é nota baixa, é 'sem nota'. 79% deles evadiram. Na preparação ele vira ausente e ganha uma coluna indicadora.">
   <h2 class="entra">O zero que não é nota</h2>
   <div style="display:flex; gap:50px; flex:1; align-items:center">
     <svg id="histograma" viewBox="0 0 860 560" style="width:860px; height:560px; flex:none"></svg>
@@ -57,14 +79,21 @@
 </section>
 
 <!-- 5. Quem evade aprova menos -->
-<section class="slide" data-notas="<b>Exploração: médias (45 s).</b> Cada quadradinho é uma disciplina aprovada no 1º semestre, em média. Quem evade aprova 2,6; quem conclui, 6,2. Mensalidade em dia também separa muito: 68% contra 99%. Cuidado: não sabemos quando esse dado de mensalidade foi registrado, e voltamos nisso no fim.">
+<section data-id="aprovadas" class="slide" data-notas="<b>Exploração: médias (45 s).</b> Cada quadradinho é uma disciplina aprovada no 1º semestre, em média. Quem evade aprova 2,6; quem conclui, 6,2. Mensalidade em dia também separa muito: 68% contra 99%. Cuidado: não sabemos quando esse dado de mensalidade foi registrado, e voltamos nisso no fim.">
   <h2 class="entra">Quem evade aprova menos da metade</h2>
   <div id="aprovadas" style="display:flex; flex-direction:column; gap:26px; margin-top:6px"></div>
   <p class="medio entra d5" style="margin-top:auto">Associação, não causa: quem já pensa em sair pode simplesmente parar de fazer as provas.</p>
 </section>
 
+<!-- Médias por classe -->
+<section data-id="medias" class="slide" data-notas="<b>Exploração: tabela de médias (45 s).</b> As médias por situação. Quanto mais escuro, maior o valor na linha. O que separa é o desempenho acadêmico e a parte financeira; a nota de admissão quase não muda. Matriculado fica no meio em quase tudo, e por isso vai ser a classe mais difícil. Ressalva: essa exploração usou a base inteira, antes da divisão.">
+  <h2 class="entra">Exploração: o que separa as classes</h2>
+  <table class="tabela-medias entra d1" id="tabela-medias"></table>
+  <p class="medio fraco entra d3" style="margin-top:auto; font-size:28px">Médias na base inteira (exploração feita antes da divisão). <span class="marca">Matriculado fica no meio em quase tudo.</span></p>
+</section>
+
 <!-- 6. Preparação -->
-<section class="slide" data-notas="<b>Preparação (1 min).</b> O mais importante: vários atributos são códigos. Curso 9500 é Enfermagem, 9147 é Gestão; o número não tem ordem. A primeira versão tratava como número. Agora é one-hot. Também: nota 0 vira ausente, categorias raras agrupadas, padronização para os modelos sensíveis à escala, e tudo dentro de um Pipeline para não vazar nada do teste.">
+<section data-id="preparacao" class="slide" data-notas="<b>Preparação (1 min).</b> O mais importante: vários atributos são códigos. Curso 9500 é Enfermagem, 9147 é Gestão; o número não tem ordem. A primeira versão tratava como número. Agora é one-hot. Também: nota 0 vira ausente, categorias raras agrupadas, padronização para os modelos sensíveis à escala, e tudo dentro de um Pipeline para não vazar nada do teste.">
   <h2 class="entra">Preparação: um porquê por passo</h2>
   <div style="display:grid; grid-template-columns: 560px 1fr; gap:70px; flex:1">
     <div class="entra d1">
@@ -85,32 +114,46 @@
   </div>
 </section>
 
+<!-- Pipeline -->
+<section data-id="pipeline" class="slide" data-notas="<b>O Pipeline (1 min).</b> Clicar em cada caixa. Entram 30 colunas. As 21 numéricas passam pela mediana, que só age na nota do 1º semestre e cria a coluna 'sem nota', e depois pela padronização. Os 9 códigos viram colunas 0/1, e os raros vão para 'infrequente'. Saem 127 colunas. Tudo isso é recalculado dentro de cada partição, só com o treino dela.">
+  <h2 class="entra">Tratamento: 30 colunas viram 127</h2>
+  <svg id="fluxo" viewBox="0 0 1300 440" style="width:1300px; height:440px"></svg>
+  <p class="explica-cel" id="explica-fluxo" style="min-height:150px; margin-top:10px">Clique numa caixa.</p>
+</section>
+
 <!-- 7. A decisão mais difícil -->
-<section class="slide" data-notas="<b>A decisão mais difícil (1 min 30).</b> Clicar em Versão 1, depois em Versão 2. Na primeira versão avaliamos os 8 modelos direto no teste. Os números eram bons, mas se escolhemos o modelo olhando o teste, o teste vira validação e o número final fica otimista. Refizemos: toda comparação na validação cruzada, 5 partições, só no treino. O teste foi aberto uma vez, só para o modelo escolhido.">
-  <h2 class="entra">O mais difícil: abrir o teste uma vez só</h2>
+<section data-id="cofre" class="slide" data-notas="<b>A decisão mais difícil (1 min 30).</b> Clicar em Versão 1, depois em Versão atual. Na primeira versão avaliamos os 8 modelos direto no teste. Os números eram bons, mas se escolhemos o modelo olhando o teste, o teste vira validação e o número final fica otimista. Refizemos: toda comparação na validação cruzada, 5 partições, só no treino. Nesta versão, o teste foi avaliado só no modelo escolhido. Ressalva honesta: é a mesma divisão que a versão 1 já tinha usado, então o teste não é totalmente independente.">
+  <h2 class="entra">O mais difícil: não escolher pelo teste</h2>
   <div class="botoes entra d1" style="margin-bottom:10px">
-    <button class="botao" data-versao="1">Versão 1 · 26/10</button>
-    <button class="botao" data-versao="2">Versão 2 · 30/11</button>
+    <button class="botao" data-versao="1">Versão 1</button>
+    <button class="botao" data-versao="2">Versão atual</button>
   </div>
   <svg id="cofre" viewBox="0 0 1300 520" style="width:1300px; height:520px; flex-shrink:0"></svg>
   <p class="medio" id="legenda-cofre" style="min-height:100px"></p>
 </section>
 
+<!-- Busca de hiperparâmetros -->
+<section data-id="busca" class="slide" data-notas="<b>Busca de hiperparâmetros (45 s).</b> Os quatro modelos pedidos: linear, árvore, conjunto e um livre, o SVM. Todos com busca em grade, critério macro-F1, validação cruzada de 5 partições só no treino. Ao todo 340 treinos. Na linha verde, o modelo final.">
+  <h2 class="entra">Quatro modelos, todos com busca</h2>
+  <table class="tabela-busca entra d1" id="tabela-busca"></table>
+  <p class="medio entra d3" style="margin-top:auto; font-size:30px"><span class="num" style="font-size:64px; font-weight:700" id="n-treinos">0</span> treinos na validação cruzada <span class="fraco" id="conta-treinos"></span></p>
+</section>
+
 <!-- 8. Validação cruzada -->
-<section class="slide" data-notas="<b>Resultado na validação cruzada (1 min).</b> Ponto vazio: só matrícula. Ponto cheio: com o 1º semestre. Todos os modelos sobem cerca de 0,10. No cenário B, Random Forest, SVM e Regressão Logística ficam empatados dentro do desvio (cerca de 0,02). A árvore sozinha fica atrás.">
+<section data-id="halteres" class="slide" data-notas="<b>Resultado na validação cruzada (1 min).</b> Ponto vazio: só matrícula. Ponto cheio: com o 1º semestre. Todos os modelos sobem cerca de 0,10. No cenário B, Random Forest, SVM e Regressão Logística ficam empatados dentro do desvio (cerca de 0,02). A árvore sozinha fica atrás.">
   <h2 class="entra">1º semestre: +0,10 de macro-F1</h2>
   <svg id="halteres" viewBox="0 0 1300 560" style="width:1300px; height:560px"></svg>
   <p class="medio entra d4"><span style="font-size:36px">○</span> só ingresso &nbsp;&nbsp; <span class="azul" style="font-size:36px">●</span> ingresso + 1º semestre &nbsp;&nbsp; <span class="fraco">macro-F1 médio em 5 partições, só no treino</span></p>
 </section>
 
 <!-- 9. 20 de 20 -->
-<section class="slide" data-notas="<b>Consistência (30 s).</b> Como as partições são as mesmas nos dois cenários, dá para comparar uma a uma: 4 modelos vezes 5 partições, 20 comparações. O 1º semestre ganhou em todas. O menor ganho foi +0,067. Não é sorte de uma partição.">
+<section data-id="vinte" class="slide" data-notas="<b>Consistência (30 s).</b> Como as partições são as mesmas nos dois cenários, dá para comparar uma a uma: 4 modelos vezes 5 partições, 20 comparações. O 1º semestre ganhou em todas. O menor ganho foi +0,067. Não é sorte de uma partição.">
   <h2 class="entra">20 comparações, 20 vitórias</h2>
   <svg id="vinte" viewBox="0 0 1300 560" style="width:1300px; height:560px"></svg>
 </section>
 
 <!-- 10. Versão 1 x versão 2 -->
-<section class="slide" data-notas="<b>Olhar os dados rendeu (45 s).</b> Mesma divisão, mesmas partições, versão 1 contra versão 2. A árvore foi a que mais ganhou: sem limite ela decorava o treino; com pelo menos 30 alunos por folha subiu 0,06. Logística e SVM ganharam com o one-hot dos códigos. A Random Forest quase não mudou, porque árvore separa código mesmo tratado como número.">
+<section data-id="versoes" class="slide" data-notas="<b>Olhar os dados rendeu (45 s).</b> Mesma divisão, mesmas partições, versão 1 contra versão 2. A árvore foi a que mais ganhou: sem limite ela decorava o treino; com pelo menos 30 alunos por folha subiu 0,06. Logística e SVM ganharam com o one-hot dos códigos. A Random Forest quase não mudou, porque árvore separa código mesmo tratado como número.">
   <h2 class="entra">Olhar os dados primeiro rendeu</h2>
   <div class="botoes entra d1" style="margin-bottom:6px">
     <button class="botao pequeno" data-cenario="B_ingresso_mais_1o_semestre">Cenário B</button>
@@ -120,14 +163,15 @@
 </section>
 
 <!-- 11. Teste -->
-<section class="slide" data-notas="<b>O teste, aberto uma vez (1 min).</b> Random Forest do cenário B. 0,670 no teste, contra 0,695 na validação: queda pequena e esperada. Passar o mouse nas células. Dos 284 que evadiram, encontrou 191. Matriculado é a classe mais difícil: fica no meio do caminho, porque não é um desfecho final.">
-  <h2 class="entra">O teste, aberto uma única vez</h2>
+<section data-id="teste" class="slide" data-notas="<b>O teste, só no modelo final (1 min).</b> Random Forest do cenário B. 0,670 no teste, contra 0,695 na validação. A validação não é aninhada e a divisão já tinha sido vista na versão 1, então os dois números podem estar um pouco otimistas. Passar o mouse nas células. Dos 284 que evadiram, encontrou 191. Matriculado é a classe mais difícil: fica no meio do caminho, porque não é um desfecho final.">
+  <h2 class="entra">O teste, só no modelo final</h2>
   <div style="display:grid; grid-template-columns: 520px 1fr; gap:60px; flex:1">
     <div>
       <p class="mao azul medio">macro-F1 no teste</p>
       <p class="num" style="font-size:190px; font-weight:700; line-height:1" id="contador-f1">0,000</p>
       <p class="medio fraco">validação cruzada: <span id="cv-final"></span></p>
       <p class="medio" style="margin-top:30px">Random Forest · cenário B<br><span class="evadiu"><b id="recall-ev"></b></span> dos que evadiram foram encontrados</p>
+      <p class="fraco" style="font-size:24px; margin-top:22px">Ressalva: a validação não é aninhada e a versão 1 já tinha usado esta divisão de teste. Os números podem estar um pouco otimistas.</p>
     </div>
     <div>
       <div class="matriz" id="matriz"></div>
@@ -137,14 +181,14 @@
 </section>
 
 <!-- 12. Sensibilidade -->
-<section class="slide" data-notas="<b>E se a mensalidade for dado do futuro? (45 s).</b> Depois do teste, sem abrir o teste de novo, tiramos mensalidade em dia e dívida. O macro-F1 cai de 0,02 a 0,05, mas o ganho do 1º semestre continua, até um pouco maior. Se esses dados forem mesmo do futuro, o valor honesto do teste ficaria perto de 0,64. Não trocamos o modelo, porque seria usar o teste duas vezes.">
+<section data-id="sensibilidade" class="slide" data-notas="<b>E se a mensalidade for dado do futuro? (45 s).</b> Sem usar o teste, tiramos mensalidade em dia e dívida. O macro-F1 cai de 0,02 a 0,05, mas o ganho do 1º semestre continua, até um pouco maior. Se esses dados forem mesmo do futuro, o valor honesto do teste ficaria perto de 0,64. Não trocamos o modelo, porque seria usar o teste duas vezes.">
   <h2 class="entra">E se a mensalidade vier do futuro?</h2>
   <svg id="inclinacao" viewBox="0 0 1300 560" style="width:1300px; height:560px"></svg>
   <p class="medio entra d4">Tirando <code>mensalidade em dia</code> e <code>devedor</code>: cai de 0,02 a 0,05, e <span class="marca">o ganho do 1º semestre continua (+0,11 a +0,12)</span>.</p>
 </section>
 
 <!-- 13. Demo -->
-<section class="slide" data-notas="<b>Demo ao vivo (2 min).</b> Mostrar 'Começou mal': sem nenhuma aprovação, o risco de evasão dispara. Depois arrastar 'aprovadas' para cima e ver a barra mudar. Depois 'mensalidade atrasada'. O selo verde mostra que a conta em JavaScript bate com o scikit-learn. Lembrar: esta demo usa a Regressão Logística (0,684 na validação), não a Random Forest do teste.">
+<section data-id="simulador" class="slide" data-notas="<b>Demo ao vivo (2 min).</b> Mostrar 'Começou mal': sem nenhuma aprovação, o risco de evasão dispara. Depois arrastar 'aprovadas' para cima e ver a barra mudar. Depois 'mensalidade atrasada'. O selo verde mostra que a conta em JavaScript bate com o scikit-learn. Lembrar: esta demo usa a Regressão Logística (0,684 na validação), não a Random Forest do teste.">
   <h2 class="entra" style="font-size:60px; margin-bottom:16px">Simulador: depois do 1º semestre</h2>
   <div class="demo">
     <div class="controles" id="controles">
@@ -162,8 +206,17 @@
   </div>
 </section>
 
+<!-- Desafios e contornos -->
+<section data-id="desafios" class="slide" data-notas="<b>Desafios e contornos (1 min).</b> Resumo do que deu trabalho e de como contornamos. Clicar nas cartas para virar, ou em 'virar todas'. Destacar dois: o zero que não é nota e o teste que já tinha sido visto na versão 1.">
+  <div style="display:flex; align-items:baseline; justify-content:space-between">
+    <h2 class="entra" style="margin-bottom:18px">Desafios e contornos</h2>
+    <button class="botao pequeno entra d1" id="virar-todas">virar todas</button>
+  </div>
+  <div class="cartas" id="cartas"></div>
+</section>
+
 <!-- 14. Limitações -->
-<section class="slide" data-notas="<b>Limitações (45 s).</b> Uma instituição só, em Portugal. Não sabemos quando a mensalidade foi registrada. Associação não é causa. E o mais importante: um modelo desses serve para oferecer apoio, nunca para rotular ou negar oportunidade.">
+<section data-id="limites" class="slide" data-notas="<b>Limitações (45 s).</b> Uma instituição só, em Portugal. Não sabemos quando a mensalidade foi registrada. Associação não é causa. E o mais importante: um modelo desses serve para oferecer apoio, nunca para rotular ou negar oportunidade.">
   <h2 class="entra">O que o modelo não diz</h2>
   <div style="display:grid; grid-template-columns: repeat(2, 560px); gap:40px 70px; margin-top:16px">
     <div class="postit" style="--rot:-3deg; transition-delay:.2s"><b>Uma instituição</b>Portugal. Não dá para levar direto para o Brasil.</div>
@@ -174,9 +227,9 @@
 </section>
 
 <!-- 15. Fim -->
-<section class="slide" data-notas="<b>Encerramento.</b> Resumo em uma frase: o 1º semestre acrescenta cerca de 0,10 de macro-F1, de forma consistente, e o modelo final fez 0,670 num teste aberto uma vez só. Abrir para perguntas.">
+<section data-id="fim" class="slide" data-notas="<b>Encerramento.</b> Resumo em uma frase: o 1º semestre acrescenta cerca de 0,10 de macro-F1, de forma consistente, e o modelo final fez 0,670 no teste. Abrir para perguntas.">
   <p class="kicker entra">Em uma frase</p>
-  <p class="entra d1" style="font:700 66px/1.2 var(--serif); max-width:1250px">O 1º semestre acrescenta <span class="marca">+0,10 de macro-F1</span> em todos os modelos, e o modelo final fez <span class="marca">0,670</span> num teste aberto uma vez só.</p>
+  <p class="entra d1" style="font:700 66px/1.2 var(--serif); max-width:1250px">O 1º semestre acrescenta <span class="marca">+0,10 de macro-F1</span> em todos os modelos, e o modelo final fez <span class="marca">0,670</span> no teste.</p>
   <h1 class="entra d2" style="font-size:130px; margin-top:70px">Perguntas?</h1>
   <p class="medio entra d3" style="margin-top:auto">github.com/Geisbelly/projeto_evasao_desempenho</p>
 </section>

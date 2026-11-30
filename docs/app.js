@@ -48,13 +48,13 @@
   const cv = (cen, mod) => D.cv.find(r => r.scenario === cen && r.model === mod);
 
   // ---------- slides ----------
-  const montar = [];
+  const montar = {};
 
   // 1. capa: só CSS
-  montar[0] = () => {};
+  montar.capa = () => {};
 
   // 2. waffle
-  montar[1] = async () => {
+  montar.classes = async () => {
     const w = $("#waffle"), leg = $("#legenda-classes");
     w.innerHTML = ""; leg.innerHTML = "";
     const total = D.n_alunos;
@@ -77,7 +77,7 @@
   };
 
   // 3. linha do tempo
-  montar[2] = () => {
+  montar.cenarios = () => {
     const s = $("#linha-tempo"); s.innerHTML = "";
     const y = 300, xs = [120, 470, 820, 1170];
     const rot = ["Matrícula", "1º semestre", "2º semestre", "Desfecho"];
@@ -105,7 +105,7 @@
   };
 
   // 4. histograma
-  montar[3] = () => {
+  montar.zero = () => {
     const s = $("#histograma"); s.innerHTML = "";
     const { contagem } = D.hist_nota;
     const L = 80, R = 840, T = 30, Bt = 480, ymax = 760;
@@ -138,7 +138,7 @@
   };
 
   // 5. disciplinas aprovadas
-  montar[4] = () => {
+  montar.aprovadas = () => {
     const box = $("#aprovadas"); box.innerHTML = "";
     const ap = D.medias["Curricular units 1st sem (approved)"], men = D.medias["Tuition fees up to date"];
     CLASSES.forEach((c, i) => {
@@ -159,7 +159,7 @@
 
   // 6. checklist
   const CHECK = '<svg viewBox="0 0 46 46"><path d="M8 25 L19 35 L39 11"/></svg>';
-  montar[5] = () => {
+  montar.preparacao = () => {
     const itens = document.querySelectorAll("#checklist li");
     itens.forEach((li, i) => {
       if (!li.querySelector("svg")) li.insertAdjacentHTML("afterbegin", CHECK);
@@ -217,15 +217,15 @@
       const v = svg("path", { d: "M862 255 H1005", fill: "none", stroke: "var(--concluiu)", "stroke-width": 9, "stroke-linecap": "round" }, s);
       desenha(v, 500, 1200);
       surge(texto(s, 932, 232, MODELOS[D.final.model], { "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: "var(--concluiu)" }), 1300);
-      carimbo("aberto 1×", "var(--concluiu)");
-      leg.innerHTML = 'Toda comparação acontece na validação cruzada. <span class="concluiu"><b>Só o modelo escolhido vê o teste, uma vez.</b></span>';
+      carimbo("só o final", "var(--concluiu)");
+      leg.innerHTML = 'Toda comparação acontece na validação cruzada. <span class="concluiu"><b>Nesta versão, só o modelo escolhido vê o teste.</b></span> <span class="fraco">(mesma divisão da versão 1)</span>';
     }
   }
   document.querySelectorAll("[data-versao]").forEach(b => b.addEventListener("click", () => desenhaCofre(+b.dataset.versao)));
-  montar[6] = () => desenhaCofre(1);
+  montar.cofre = () => desenhaCofre(1);
 
   // 8. halteres A -> B
-  montar[7] = () => {
+  montar.halteres = () => {
     const s = $("#halteres"); s.innerHTML = "";
     const x0 = 0.45, x1 = 0.75, L = 380, R = 1250;
     const X = v => L + (v - x0) / (x1 - x0) * (R - L);
@@ -248,7 +248,7 @@
   };
 
   // 9. vinte comparações
-  montar[8] = () => {
+  montar.vinte = () => {
     const s = $("#vinte"); s.innerHTML = "";
     const dobra = (cen, m, f) => D.folds.find(r => r.scenario === cen && r.model === m && r.fold === f).macro_f1;
     let menor = 1, n = 0;
@@ -296,10 +296,10 @@
     texto(s, 0, 552, "macro-F1 na validação cruzada · mesma divisão e mesmas partições nas duas versões", { "font-size": 24, fill: "var(--tinta-2)" });
   }
   document.querySelectorAll("[data-cenario]").forEach(b => b.addEventListener("click", () => desenhaVersoes(b.dataset.cenario)));
-  montar[9] = () => desenhaVersoes(B);
+  montar.versoes = () => desenhaVersoes(B);
 
   // 11. teste + matriz
-  montar[10] = () => {
+  montar.teste = () => {
     const f = D.final, cm = f.confusion_matrix, lab = f.labels;
     conta($("#contador-f1"), f.test_macro_f1, 1600);
     $("#cv-final").textContent = fmt(f.cv_macro_f1_mean);
@@ -329,7 +329,7 @@
   };
 
   // 12. inclinação com/sem financeiros
-  montar[11] = () => {
+  montar.sensibilidade = () => {
     const s = $("#inclinacao"); s.innerHTML = "";
     const y0 = 0.46, y1 = 0.72, T = 50, Bt = 500, xa = 360, xb = 860;
     const Y = v => Bt - (v - y0) / (y1 - y0) * (Bt - T);
@@ -462,7 +462,7 @@
         <span class="mini" style="width:${Math.max(8, Math.abs(v) / maxv * 130)}px; background:${v > 0 ? "var(--evadiu)" : "var(--concluiu)"}"></span></li>`);
     });
   }
-  montar[12] = () => {
+  montar.simulador = () => {
     const r = window.Modelo.conferir();
     const selo = $("#selo");
     selo.textContent = r.iguais === r.total ? `✓ ${r.iguais} de ${r.total} alunos iguais ao scikit-learn` : `⚠ ${r.iguais} de ${r.total} casos conferem`;
@@ -471,8 +471,185 @@
     if (!$("#controles .ctl")) { montaControles(); }
     atualiza();
   };
-  montar[13] = () => {};
-  montar[14] = () => {};
+  montar.limites = () => {};
+  montar.fim = () => {};
+
+  // ---------- base, tabela, médias, pipeline, busca, desafios ----------
+  const ME = window.MODELO;
+  const pct = v => Math.round(v * 100) + "%";
+  const bonito = v => (v === null || v === "sem limite" ? "∞" : isNaN(+v) ? String(v) : (+v).toLocaleString("pt-BR"));
+  const aparecer = linhas => requestAnimationFrame(() => requestAnimationFrame(() => linhas.forEach(l => l.classList.add("visto"))));
+
+  montar.estrutura = () => {
+    const C = D.checagens;
+    $("#dim-base").textContent = `${C.linhas.toLocaleString("pt-BR")} × ${C.colunas}`;
+    const ul = $("#checagens"); ul.innerHTML = "";
+    [
+      ["ok", `<b>${C.linhas.toLocaleString("pt-BR")}</b> linhas, uma por estudante`],
+      ["ok", `<b>${C.colunas}</b> colunas + o alvo`],
+      ["ok", `<b>${C.ausentes}</b> valores ausentes`],
+      ["ok", `<b>${C.duplicadas}</b> linhas duplicadas`],
+      ["ok", `${C.inteiras} inteiras e ${C.decimais} decimais: tudo número`],
+      ["alerta", `mas <b>${Object.keys(C.codigos).length}</b> colunas são códigos`],
+      ["alerta", "alvo com 3 classes desbalanceadas"],
+    ].forEach(([tipo, html], i) => {
+      const li = document.createElement("li"); li.className = tipo;
+      li.innerHTML = `<i>${tipo === "ok" ? "✓" : "!"}</i><span>${html}</span>`;
+      li.style.transitionDelay = `${0.3 + i * 0.18}s`;
+      ul.appendChild(li);
+    });
+    aparecer([...ul.children]);
+    const box = $("#blocos"); box.innerHTML = "";
+    const cores = ["var(--azul)", "#8a96b8", "var(--concluiu)", "var(--vermelho)"];
+    D.blocos.forEach((b, i) => {
+      const bt = document.createElement("button");
+      bt.className = "bloco"; bt.style.setProperty("--cor", cores[i]);
+      bt.innerHTML = `<span>${b.nome}<small>${b.uso}</small></span><span class="quadros">${b.colunas.map(c => `<i class="${c.codigo ? "cod" : ""}"></i>`).join("")}</span><span class="bloco-n">${b.colunas.length}</span>`;
+      bt.addEventListener("click", () => mostraBloco(i));
+      box.appendChild(bt);
+    });
+    mostraBloco(0);
+  };
+  function mostraBloco(i) {
+    document.querySelectorAll("#blocos .bloco").forEach((b, k) => b.classList.toggle("on", k === i));
+    $("#colunas-bloco").innerHTML = D.blocos[i].colunas.map(c => `<span class="chip${c.codigo ? " codigo" : ""}">${c.nome}</span>`).join("");
+  }
+
+  montar.tabela = () => {
+    const am = D.amostra, t = $("#tabela-amostra");
+    const cursos = [...new Set(am.linhas.map(l => String(Math.round(l[0]))))];
+    const explica = {
+      0: `<b>Curso é código:</b> ${cursos.map(c => `${c} = ${D.cursos[c]}`).join(" · ")}. 9500 não é "maior" que 9238 → <b>one-hot</b>.`,
+      1: "<b>Estado civil também é código</b> (1 = solteiro, 2 = casado, 4 = divorciado) → <b>one-hot</b>.",
+      4: "<b>Mensalidade em dia é 0 ou 1.</b> A documentação não diz quando foi registrada → refizemos os modelos <b>sem ela</b>.",
+      6: '<b>Esse 0 não é nota:</b> o aluno não aprovou nenhuma disciplina. Vira <b>ausente</b> + coluna "sem nota".',
+      7: `<b>O alvo:</b> 3 classes desbalanceadas (${CLASSES.map(c => pct(D.classes[c] / D.n_alunos)).join(" / ")}) → <b>macro-F1</b> e <b>class_weight="balanced"</b>.`,
+    };
+    const cel = (v, j) => {
+      if (j === 7) return `<td class="alvo" style="color:${COR[v]}" data-col="7">${PT[v]}</td>`;
+      const zero = j === 6 && v === 0;
+      const txt = j === 3 || j === 6 ? (zero ? "0" : fmt(v, 1)) : String(Math.round(v));
+      return `<td data-col="${j}"${zero ? ' class="cel-zero"' : ""}>${txt}</td>`;
+    };
+    t.innerHTML = `<thead><tr>${am.colunas.map((c, j) => `<th data-col="${j}"${j in explica ? ' class="alerta"' : ""}>${c}${j in explica ? '<span class="alerta-ponto">!</span>' : ""}</th>`).join("")}</tr></thead>
+      <tbody>${am.linhas.map(l => `<tr>${l.map(cel).join("")}</tr>`).join("")}</tbody>`;
+    $("#explica-col").innerHTML = 'Clique numa coluna marcada com <span class="alerta-ponto">!</span>';
+    t.querySelectorAll("[data-col]").forEach(el => el.addEventListener("click", () => {
+      const j = +el.dataset.col;
+      if (!(j in explica)) return;
+      t.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("col-on", +x.dataset.col === j));
+      $("#explica-col").innerHTML = explica[j];
+    }));
+  };
+
+  montar.medias = () => {
+    const t = $("#tabela-medias");
+    let html = `<thead><tr><th></th>${CLASSES.map(c => `<th style="color:${COR[c]}">${PT[c]}</th>`).join("")}<th class="fraco" style="font-size:24px">Evadiu − Concluiu</th></tr></thead><tbody>`;
+    D.medias_tabela.forEach((r, i) => {
+      const vs = CLASSES.map(c => r.valores[c]), mn = Math.min(...vs), mx = Math.max(...vs);
+      const f = v => (r.proporcao ? pct(v) : fmt(v, r.casas));
+      const d = r.valores.Dropout - r.valores.Graduate, s = d >= 0 ? "+" : "−";
+      const dif = r.proporcao ? `${s}${Math.round(Math.abs(d) * 100)} p.p.` : `${s}${fmt(Math.abs(d), r.casas)}`;
+      html += `<tr style="transition-delay:${0.3 + i * 0.15}s"><th>${r.nome}</th>${vs.map(v =>
+        `<td style="background:rgba(43,76,155,${(0.05 + 0.4 * (mx === mn ? 0 : (v - mn) / (mx - mn))).toFixed(2)})">${f(v)}</td>`).join("")}<td class="dif">${dif}</td></tr>`;
+    });
+    t.innerHTML = html + "</tbody>";
+    aparecer([...t.querySelectorAll("tbody tr")]);
+  };
+
+  montar.pipeline = () => {
+    const s = $("#fluxo"); s.innerHTML = "";
+    const T = ME.tamanhos, N = ME.numerico;
+    const iNota = N.colunas.indexOf(ME.nota_zero_vira_ausente), iIdade = N.colunas.indexOf("Age at enrollment");
+    const z = v => (v - N.media[iIdade]) / N.escala[iIdade];
+    const pc = nome => T.por_codigo.find(p => p.coluna === nome);
+    const ex = nome => `${nome}: ${pc(nome).codigos} → ${pc(nome).colunas}`;
+    const caixas = [
+      { x: 0, y: 170, w: 210, h: 110, t: `${T.entrada} colunas`, sub: "cenário B",
+        ex: `Entram as ${T.entrada} colunas do cenário B: 24 do ingresso + 6 do 1º semestre. As 6 do 2º semestre já ficaram de fora.` },
+      { x: 290, y: 50, w: 250, h: 120, t: "Mediana", sub: '+ coluna "sem nota"',
+        ex: `Só a nota do 1º semestre tem ausente (o zero que virou "sem nota"). Recebe a mediana do treino, ${fmt(N.mediana[iNota], 1)}, e ganha a coluna "sem nota" = 1. Por isso ${T.numericas} → ${T.saida_numerica}.` },
+      { x: 600, y: 50, w: 250, h: 120, t: "Padronização", sub: "(x − média) / desvio",
+        ex: `Cada coluna fica com média 0 e desvio 1, usando média e desvio do treino. Idade 19 → ${fmt(z(19), 2)}; idade 40 → ${fmt(z(40), 2)}. Importa para a Logística e o SVM; para as árvores, não muda nada.` },
+      { x: 290, y: 290, w: 560, h: 120, t: "One-hot", sub: 'códigos raros (< 10 alunos) → "infrequente"',
+        ex: `Cada código vira colunas de 0 e 1; os que têm menos de 10 alunos no treino se juntam em "infrequente". ${ex("Curso")} · ${ex("Nacionalidade")} · ${ex("Profissão do pai")}.` },
+      { x: 920, y: 170, w: 200, h: 110, t: `${T.total} colunas`, sub: "Pipeline",
+        ex: `${T.saida_numerica} + ${T.saida_onehot} = ${T.total} colunas. Tudo fica num Pipeline com ColumnTransformer: em cada partição, mediana, média e categorias saem só do treino daquela partição. Nada vaza.` },
+      { x: 1160, y: 170, w: 140, h: 110, t: "Modelo", sub: "os 4",
+        ex: 'Os 4 modelos recebem exatamente a mesma preparação, todos com class_weight="balanced" para não ignorar Matriculado.' },
+    ];
+    const defs = svg("defs", {}, s), mk = svg("marker", { id: "seta", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+    svg("path", { d: "M0 0 L10 5 L0 10 z", fill: "var(--tinta-2)" }, mk);
+    ["M210 225 C 250 225, 250 110, 288 110", "M210 225 C 250 225, 250 350, 288 350", "M540 110 H598",
+     "M850 110 C 885 110, 885 225, 918 225", "M850 350 C 885 350, 885 225, 918 225", "M1120 225 H1158"].forEach((d, i) =>
+      surge(svg("path", { d, fill: "none", stroke: "var(--tinta-2)", "stroke-width": 4, "marker-end": "url(#seta)" }, s), 500 + i * 160));
+    surge(texto(s, 290, 36, `${T.numericas} numéricas`, { "font-size": 26, "font-weight": 600, fill: "var(--azul)" }), 400);
+    surge(texto(s, 290, 278, `${T.codigos} códigos`, { "font-size": 26, "font-weight": 600, fill: "var(--evadiu)" }), 400);
+    surge(texto(s, 893, 96, String(T.saida_numerica), { "text-anchor": "middle", "font-size": 30, "font-weight": 700 }), 1100);
+    surge(texto(s, 893, 392, String(T.saida_onehot), { "text-anchor": "middle", "font-size": 30, "font-weight": 700 }), 1100);
+    const grupos = caixas.map((c, i) => {
+      const g = svg("g", { style: "cursor:pointer" }, s);
+      const r = svg("rect", { x: c.x + 2, y: c.y, width: c.w - 4, height: c.h, rx: 14, fill: "#fffdf6", stroke: "var(--tinta)", "stroke-width": 3 }, g);
+      texto(g, c.x + c.w / 2, c.y + c.h / 2 - 2, c.t, { "text-anchor": "middle", "font-size": 32, "font-weight": 700 });
+      texto(g, c.x + c.w / 2, c.y + c.h / 2 + 32, c.sub, { "text-anchor": "middle", "font-size": 22, fill: "var(--tinta-2)" });
+      g.addEventListener("click", () => {
+        grupos.forEach(([, rr]) => { rr.setAttribute("stroke", "var(--tinta)"); rr.setAttribute("stroke-width", 3); rr.setAttribute("fill", "#fffdf6"); });
+        r.setAttribute("stroke", "var(--azul)"); r.setAttribute("stroke-width", 6); r.setAttribute("fill", "rgba(43,76,155,.08)");
+        $("#explica-fluxo").textContent = c.ex;
+      });
+      surge(g, 200 + i * 160);
+      return [g, r];
+    });
+    $("#explica-fluxo").textContent = "Clique numa caixa.";
+  };
+
+  montar.busca = () => {
+    const papel = { LogisticRegression: "linear", DecisionTree: "árvore", RandomForest: "conjunto", SVM: "livre" };
+    const ord = ["LogisticRegression", "DecisionTree", "RandomForest", "SVM"];
+    const t = $("#tabela-busca");
+    let html = "<thead><tr><th>Modelo</th><th>Grade de busca (GridSearchCV, macro-F1)</th><th>Config.</th><th>Melhor no cenário B</th><th>Macro-F1</th></tr></thead><tbody>";
+    ord.forEach((m, i) => {
+      const g = D.grades[m];
+      const grade = Object.entries(g.grade).map(([k, vs]) => `<code>${k}</code> {${vs.map(bonito).join("; ")}}`).join(" × ");
+      const best = JSON.parse(D.melhores.find(r => r.scenario === B && r.model === m).best_params);
+      const melhor = Object.entries(best).map(([k, v]) => `<code>${k.replace("model__", "")}</code> = ${bonito(v)}`).join("<br>");
+      html += `<tr class="${m === D.final.model ? "final" : ""}" style="transition-delay:${0.3 + i * 0.2}s"><th>${MODELOS[m]}<small>${papel[m]}</small></th><td class="grade">${grade}</td><td class="num">${g.configuracoes}</td><td class="grade melhor">${melhor}</td><td class="num">${fmt(cv(B, m).cv_macro_f1_mean)}</td></tr>`;
+    });
+    t.innerHTML = html + "</tbody>";
+    aparecer([...t.querySelectorAll("tbody tr")]);
+    const tot = ord.reduce((a, m) => a + D.grades[m].configuracoes, 0);
+    conta($("#n-treinos"), tot * 5 * 2, 1600, 0);
+    $("#conta-treinos").textContent = `= ${tot} configurações × 5 partições × 2 cenários`;
+  };
+
+  montar.desafios = () => {
+    const C = D.checagens, pai = ME.tamanhos.por_codigo.find(p => p.coluna === "Profissão do pai");
+    const v1 = (cen, m) => D.cv_v1.find(r => r.scenario === cen && r.model === m).cv_macro_f1_mean;
+    const queda = D.sensibilidade.filter(r => r.analise === "sem_financeiros" && r.scenario === B).map(r => r.cv_original - r.cv_macro_f1_mean);
+    const cartas = [
+      ["Classes desbalanceadas", `Matriculado é só ${pct(D.classes.Enrolled / D.n_alunos)} dos alunos`, '<code>class_weight="balanced"</code> e macro-F1', "a acurácia premiaria acertar só Concluiu"],
+      ["O zero que não é nota", `${C.nota_zero} alunos com nota 0, nenhum aprovado`, 'vira ausente + coluna "sem nota"', `só ${C.nota_entre_0_e_10} nota entre 0 e 10 na base inteira`],
+      ["Códigos tratados como número", `${Object.keys(C.codigos).length} colunas: curso, profissão dos pais…`, "one-hot nos 9 códigos", `Logística, cenário A: ${fmt(v1(A, "LogisticRegression"))} → ${fmt(cv(A, "LogisticRegression").cv_macro_f1_mean)}`],
+      ["Categorias raras", `${fmt(C.nacionalidade_topo * 100, 1)}% com a mesma nacionalidade`, 'menos de 10 alunos no treino → "infrequente"', `Profissão do pai: ${pai.codigos} códigos → ${pai.colunas} colunas`],
+      ["Vazamento do futuro", "o 2º semestre deixaria tudo fácil demais", "fora dos dois cenários", "a previsão precisa chegar a tempo de ajudar"],
+      ["Mensalidade de momento incerto", "pode ter sido registrada depois", "modelos refeitos sem ela, só na validação", `cai de ${fmt(Math.min(...queda), 2)} a ${fmt(Math.max(...queda), 2)} no cenário B; o ganho do 1º semestre fica`],
+      ["Árvore decorando o treino", "sem limite, ela memoriza os alunos", "busca com <code>min_samples_leaf</code>", `30 alunos por folha: ${fmt(v1(B, "DecisionTree"))} → ${fmt(cv(B, "DecisionTree").cv_macro_f1_mean)}`],
+      ["SVM no limite da grade", "a busca escolheu C = 3, o maior valor", "nova busca com C de 1 a 100", "continuou C = 3: a grade não limitava"],
+      ["Teste já visto na versão 1", "os 8 modelos tinham sido avaliados nele", "escolha só pela validação cruzada", "ressalva escrita no relatório e no README"],
+    ];
+    const box = $("#cartas"); box.innerHTML = "";
+    cartas.forEach(([tit, det, cont, prova], i) => {
+      const el = document.createElement("div");
+      el.className = "carta"; el.style.animationDelay = `${200 + i * 90}ms`;
+      el.innerHTML = `<div class="face frente"><span class="n">${i + 1}</span><b>${tit}</b><span>${det}</span></div><div class="face verso"><b>${cont}</b><span>${prova}</span></div>`;
+      el.addEventListener("click", () => el.classList.toggle("virada"));
+      box.appendChild(el);
+    });
+  };
+  $("#virar-todas").addEventListener("click", () => {
+    const cs = [...document.querySelectorAll("#cartas .carta")], todas = cs.every(c => c.classList.contains("virada"));
+    cs.forEach((c, i) => setTimeout(() => c.classList.toggle("virada", !todas), i * 70));
+  });
 
   // ---------- navegação ----------
   const slides = [...document.querySelectorAll(".slide")];
@@ -484,7 +661,7 @@
     atual = i;
     const s = slides[i];
     s.classList.remove("ativo"); void s.offsetWidth; s.classList.add("ativo");
-    try { (montar[i] || (() => {}))(); } catch (e) { console.error(e); }
+    try { (montar[s.dataset.id] || (() => {}))(); } catch (e) { console.error(e); }
     $("#contador").textContent = `${i + 1} / ${slides.length}`;
     $("#progresso").style.width = ((i + 1) / slides.length * 100) + "%";
     $("#notas").innerHTML = s.dataset.notas || "";
