@@ -226,6 +226,50 @@
   </div>
 </section>
 
+<!-- Diário -->
+<section data-id="diario" class="slide" data-notas="<b>O diário (45 s).</b> O DIARIO.md tem uma entrada por sessão, com data. Clicar na sessão 2: é onde estão as tentativas que não funcionaram, que o professor pediu para ver. Destaque: a coluna Marital Status, com S maiúsculo, era descartada sem erro, e o cenário A ficava com 23 atributos em vez de 24.">
+  <div style="display:flex; align-items:baseline; justify-content:space-between">
+    <h2 class="entra" style="margin-bottom:16px">O diário, sessão a sessão</h2>
+    <span class="mao azul entra d1" style="font-size:30px">DIARIO.md</span>
+  </div>
+  <div class="botoes entra d1" id="sessoes" style="margin-bottom:18px"></div>
+  <div class="diario entra d2" id="diario"></div>
+</section>
+
+<!-- Repositório -->
+<section data-id="repositorio" class="slide" data-notas="<b>Onde fica cada coisa (45 s).</b> Clicar nos arquivos. README, RELATORIO, DIARIO e notebooks são o que o enunciado pede. O código fica em src/, e os notebooks importam dele, então os números são os mesmos. Os resultados ficam em results/, e a apresentação em docs/.">
+  <h2 class="entra">Onde fica cada arquivo</h2>
+  <div style="display:grid; grid-template-columns: 600px 1fr; gap:40px; flex:1; min-height:0">
+    <ul class="arvore entra d1" id="arvore"></ul>
+    <div class="painel-arquivo entra d2" id="painel-arquivo"></div>
+  </div>
+</section>
+
+<!-- Código -->
+<section data-id="codigo" class="slide" data-notas="<b>Cada tratamento no código (1 min).</b> Escolher uma etapa e um passo: aparece o trecho real, o arquivo e a linha, e a seção do notebook. Os trechos são lidos do repositório quando a página é gerada, então não ficam desatualizados.">
+  <h2 class="entra" style="margin-bottom:16px">Cada tratamento, no código</h2>
+  <div class="botoes entra d1" id="fases" style="margin-bottom:16px"></div>
+  <div style="display:grid; grid-template-columns: 400px 1fr; gap:30px; flex:1; min-height:0" class="entra d2">
+    <div class="passos" id="passos"></div>
+    <div class="painel-codigo" id="painel-codigo"></div>
+  </div>
+</section>
+
+<!-- Execução -->
+<section data-id="execucao" class="slide" data-notas="<b>Como rodar (45 s).</b> Clicar em 'próximo passo'. Ambiente, dependências, o script principal, que gera tudo em results/, a sensibilidade, os notebooks e, por último, a página da apresentação.">
+  <div style="display:flex; align-items:baseline; justify-content:space-between">
+    <h2 class="entra" style="margin-bottom:16px">Etapas de execução</h2>
+    <div class="botoes entra d1"><button class="botao pequeno" id="passo-exec">▶ próximo passo</button><button class="botao pequeno" id="tudo-exec">mostrar tudo</button></div>
+  </div>
+  <div class="terminal entra d1" id="terminal"></div>
+</section>
+
+<!-- Requisitos -->
+<section data-id="requisitos" class="slide" data-notas="<b>O que o trabalho pede (45 s).</b> Cada item do enunciado e onde ele está. Clicar numa linha leva ao slide correspondente. Os dois pontos de atenção estão em laranja: o teste já tinha sido usado na versão 1, e ainda falta confirmar que a base não foi usada em aula.">
+  <h2 class="entra" style="margin-bottom:18px">O que o trabalho pede, e onde está</h2>
+  <table class="tabela-req entra d1" id="tabela-req"></table>
+</section>
+
 <!-- 15. Fim -->
 <section data-id="fim" class="slide" data-notas="<b>Encerramento.</b> Resumo em uma frase: o 1º semestre acrescenta cerca de 0,10 de macro-F1, de forma consistente, e o modelo final fez 0,670 no teste. Abrir para perguntas.">
   <p class="kicker entra">Em uma frase</p>

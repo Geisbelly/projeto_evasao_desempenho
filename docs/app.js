@@ -651,6 +651,173 @@
     cs.forEach((c, i) => setTimeout(() => c.classList.toggle("virada", !todas), i * 70));
   });
 
+  // ---------- diário, repositório, código, execução, requisitos ----------
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const slideDe = id => [...document.querySelectorAll(".slide")].findIndex(s => s.dataset.id === id);
+
+  const RESUMO_DIARIO = [
+    {
+      tentamos: ["Temas de ML aplicados à educação", "Uma base com mais de 1.000 linhas e 6 atributos, com alvo acadêmico", "Fontes do INEP e da Plataforma Nilo Peçanha para dar contexto"],
+      errado: ["As fontes do INEP não combinam com a base: outra população, outro nível de agregação", "Risco de usar informação que não existiria na hora da previsão", "Associação entre desempenho e evasão não prova causa"],
+      decidimos: ["Base UCI 697, aprovada pelo professor", "Comparar o cenário A (ingresso) com o B (+ 1º semestre)", "4 famílias de modelos; macro-F1 e recall de Evadiu", "Fontes externas só para contexto"],
+    },
+    {
+      tentamos: ["Revisar o repositório contra o enunciado", "Rodar o notebook, que nunca tinha sido executado", "Preencher o relatório com os resultados reais"],
+      errado: ["O teste era usado 8 vezes, uma por modelo", "<code>Marital Status</code> com S maiúsculo: a coluna caía sem erro, e o cenário A ficava com 23 atributos", "Códigos tratados como número", "Nota 0 tratada como a nota mais baixa", "Árvore e SVM sem busca: a árvore decorava o treino (0,57)"],
+      decidimos: ["Comparar só na validação cruzada; só o modelo final vai ao teste", "Corrigir o nome, one-hot nos 9 códigos, nota 0 → ausente", "Busca de hiperparâmetros nos 4 modelos", "Notebook reescrito em ordem, importando o script"],
+    },
+  ];
+  function mostraSessao(i) {
+    document.querySelectorAll("#sessoes .botao").forEach((b, k) => b.classList.toggle("on", k === i));
+    const s = D.diario[i], r = RESUMO_DIARIO[i] || { tentamos: [], errado: [], decidimos: [] };
+    const col = (tit, cls, itens) => `<div class="col-diario ${cls}"><h3>${tit}</h3><ul>${itens.map(t => `<li>${t}</li>`).join("")}</ul></div>`;
+    $("#diario").innerHTML = `<p class="medio" style="font-size:28px; margin-bottom:16px"><b>${esc(s.titulo.split("—")[1] || s.titulo)}</b> <span class="fraco">· ${esc(s.participantes)}</span></p>
+      <div class="cols-diario">${col("O que tentamos", "", r.tentamos)}${col("O que deu errado", "ruim", r.errado)}${col("O que decidimos", "bom", r.decidimos)}</div>`;
+  }
+  montar.diario = () => {
+    const box = $("#sessoes"); box.innerHTML = "";
+    D.diario.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "botao pequeno"; b.textContent = `${s.titulo.split("—")[0].trim()} · ${s.data}`;
+      b.addEventListener("click", () => mostraSessao(i));
+      box.appendChild(b);
+    });
+    mostraSessao(D.diario.length - 1);
+  };
+
+  const PEDIDO = ["README.md", "RELATORIO.md", "DIARIO.md", "notebooks/01_analise_e_modelagem.ipynb", "notebooks/02_analise_sensibilidade.ipynb"];
+  function mostraArquivo(caminho) {
+    document.querySelectorAll("#arvore [data-caminho]").forEach(li => li.classList.toggle("on", li.dataset.caminho === caminho));
+    const a = D.arquivos.find(x => x.caminho === caminho);
+    let extra = "";
+    if (D.secoes_notebook[caminho]) extra = `<p class="rot-painel">Seções</p><ol class="lista-painel">${D.secoes_notebook[caminho].map(s => `<li>${esc(s.replace(/^\d+\.\s*/, "").replace(/`/g, ""))}</li>`).join("")}</ol>`;
+    if (caminho === "DIARIO.md") extra = `<p class="rot-painel">Sessões</p><ol class="lista-painel">${D.diario.map(s => `<li>${s.data} · ${esc(s.titulo.split("—")[1] || s.titulo)}</li>`).join("")}</ol>`;
+    $("#painel-arquivo").innerHTML = `<p class="caminho">${esc(a.caminho)}</p><p class="oque">${esc(a.oque)}</p>
+      <dl><dt>Tamanho</dt><dd>${a.tamanho}</dd><dt>Origem</dt><dd>${esc(a.origem)}</dd><dt>Atende</dt><dd><span class="chip um" style="font-size:22px">${esc(a.requisito)}</span></dd></dl>${extra}`;
+  }
+  montar.repositorio = () => {
+    const ul = $("#arvore"); ul.innerHTML = "";
+    const pastas = {};
+    D.arquivos.forEach(a => {
+      const m = a.caminho.match(/^([^/]+)\/(.+)$/);
+      const pasta = m && !(a.caminho.endsWith("/") && a.caminho.split("/").length === 2) ? m[1] : "";
+      (pastas[pasta] = pastas[pasta] || []).push(a);
+    });
+    const item = (a, nivel) => {
+      const nome = nivel ? a.caminho.slice(a.caminho.indexOf("/") + 1) : a.caminho;
+      return `<li data-caminho="${esc(a.caminho)}" style="padding-left:${12 + nivel * 34}px">${a.caminho.endsWith("/") ? "📁" : "📄"} ${esc(nome)}${PEDIDO.includes(a.caminho) ? ' <span class="estrela">★</span>' : ""}</li>`;
+    };
+    let html = (pastas[""] || []).map(a => item(a, 0)).join("");
+    Object.keys(pastas).filter(p => p).forEach(p => { html += `<li class="pasta">📁 ${p}/</li>` + pastas[p].map(a => item(a, 1)).join(""); });
+    ul.innerHTML = html + '<li class="legenda-arvore"><span class="estrela">★</span> pedido no enunciado</li>';
+    ul.querySelectorAll("[data-caminho]").forEach(li => li.addEventListener("click", () => mostraArquivo(li.dataset.caminho)));
+    mostraArquivo("README.md");
+  };
+
+  const realce = trecho => trecho.split("\n").map(l => {
+    if (l.trim().startsWith("#")) return `<span class="c">${esc(l)}</span>`;
+    return esc(l).replace(/(&quot;|")([^"]*?)"/g, '<span class="s">"$2"</span>');
+  }).join("\n");
+  function mostraPasso(i) {
+    const c = D.codigo[i];
+    document.querySelectorAll("#passos .passo").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+    const n = c.trecho.split("\n").length;
+    $("#painel-codigo").innerHTML = `<div class="barra-codigo"><span>${esc(c.onde)}</span><span class="nb">notebook ${esc(c.notebook)}</span></div>
+      <pre style="font-size:${n > 6 ? 19 : 22}px">${realce(c.trecho)}</pre><p class="porque">${esc(c.porque)}</p>`;
+  }
+  function mostraFase(fase) {
+    document.querySelectorAll("#fases .botao").forEach(b => b.classList.toggle("on", b.textContent === fase));
+    const box = $("#passos"); box.innerHTML = "";
+    D.codigo.forEach((c, i) => {
+      if (c.fase !== fase) return;
+      const b = document.createElement("button");
+      b.className = "passo"; b.dataset.i = i; b.textContent = c.titulo;
+      b.addEventListener("click", () => mostraPasso(i));
+      box.appendChild(b);
+    });
+    mostraPasso(D.codigo.findIndex(c => c.fase === fase));
+  }
+  montar.codigo = () => {
+    const box = $("#fases"); box.innerHTML = "";
+    [...new Set(D.codigo.map(c => c.fase))].forEach(f => {
+      const b = document.createElement("button");
+      b.className = "botao pequeno"; b.textContent = f;
+      b.addEventListener("click", () => mostraFase(f));
+      box.appendChild(b);
+    });
+    mostraFase("Preparação");
+  };
+
+  const F3 = v => v.toFixed(3);
+  const PASSOS_EXEC = () => [
+    { cmd: "python -m venv .venv && source .venv/bin/activate", com: "ambiente isolado", out: [] },
+    { cmd: "pip install -r requirements.txt", com: "pandas, scikit-learn, ucimlrepo, jupyter…", out: [] },
+    { cmd: "python src/run_experiments.py", com: "1 a 2 min; na 1ª vez baixa a base da UCI",
+      out: [`Treino: ${D.n_treino} alunos | Teste (reservado): ${D.n_teste} alunos`, `Modelo final: ${D.final.scenario} / ${D.final.model}`,
+            `Teste (avaliação final da versão atual): macro-F1 = ${F3(D.final.test_macro_f1)} | acurácia = ${F3(D.final.test_accuracy)} | recall Dropout = ${F3(D.final.test_recall_dropout)}`,
+            "→ results/cv_comparison.csv · cv_fold_scores.csv · cv_ganho_cenario_B.csv · final_test.json · experiment_metadata.json"] },
+    { cmd: "python src/analise_sensibilidade.py", com: "depois do anterior; não lê o teste", out: ["→ results/sensibilidade_cv.csv"] },
+    { cmd: "jupyter notebook", com: "abrir o 01 e depois o 02, executando as células em ordem",
+      out: ["notebooks/01_analise_e_modelagem.ipynb  (importa src/run_experiments.py: mesmos números)", "notebooks/02_analise_sensibilidade.ipynb"] },
+    { cmd: "python src/exportar_web.py", com: "atualiza esta apresentação", out: [`→ docs/dados.js · ${ME.atributos.length} atributos no modelo do simulador`] },
+  ];
+  let execFeitos = 0, execTimer = null;
+  function rodaPasso(instantaneo) {
+    const passos = PASSOS_EXEC();
+    if (execFeitos >= passos.length) return;
+    const p = passos[execFeitos++], term = $("#terminal");
+    term.querySelector(".cursor")?.parentElement.remove();
+    const bloco = document.createElement("div"); bloco.className = "bloco-exec";
+    bloco.innerHTML = `<div><span class="prompt">$</span> <span class="cmd"></span> <span class="com"># ${esc(p.com)}</span></div>`;
+    term.appendChild(bloco);
+    const alvo = bloco.querySelector(".cmd"), com = bloco.querySelector(".com");
+    const saidas = () => {
+      p.out.forEach(o => bloco.insertAdjacentHTML("beforeend", `<div class="saida">${esc(o)}</div>`));
+      if (execFeitos < passos.length) term.insertAdjacentHTML("beforeend", '<div><span class="prompt">$</span> <span class="cursor">▌</span></div>');
+      $("#passo-exec").disabled = execFeitos >= passos.length;
+    };
+    if (instantaneo) { alvo.textContent = p.cmd; saidas(); return; }
+    com.style.opacity = 0;
+    let k = 0;
+    clearInterval(execTimer);
+    execTimer = setInterval(() => {
+      alvo.textContent = p.cmd.slice(0, ++k);
+      if (k >= p.cmd.length) { clearInterval(execTimer); com.style.opacity = 1; setTimeout(saidas, 350); }
+    }, 28);
+  }
+  montar.execucao = () => {
+    clearInterval(execTimer); execFeitos = 0;
+    $("#terminal").innerHTML = '<div><span class="prompt">$</span> <span class="cursor">▌</span></div>';
+    $("#passo-exec").disabled = false;
+  };
+  $("#passo-exec").addEventListener("click", () => rodaPasso(false));
+  $("#tudo-exec").addEventListener("click", () => {
+    clearInterval(execTimer); execFeitos = 0; $("#terminal").innerHTML = "";
+    PASSOS_EXEC().forEach(() => rodaPasso(true));
+  });
+
+  montar.requisitos = () => {
+    const C = D.checagens;
+    const linhas = [
+      ["Base: 1.000+ linhas, 6+ atributos", `${C.linhas.toLocaleString("pt-BR")} linhas × ${C.colunas} atributos · UCI 697 · README e RELATORIO §3`, "estrutura", true],
+      ["Base exclusiva, avisada até 26/10", "Aprovada em 22/10 (DIARIO). Falta confirmar que não foi usada em aula", "diario", false],
+      ["1. Exploração", "notebook 01 §2 · RELATORIO §5.1", "medias", true],
+      ["2. Preparação justificada", "notebook 01 §3 · RELATORIO §4.4 · <code>make_pipeline</code>", "pipeline", true],
+      ["3. Linear, árvore, conjunto, livre", "Logística, Árvore, Random Forest e SVM · <code>model_specs</code>", "busca", true],
+      ["4. Validação cruzada e métricas", "5 partições · macro-F1, recall de Evadiu, matriz de confusão", "halteres", true],
+      ["4. Teste usado uma vez só", "Só o modelo final; a versão 1 já tinha usado a divisão (RELATORIO §4.6)", "cofre", false],
+      ["5. Busca em 2+ modelos", `Nos 4, com GridSearchCV (${Object.values(D.grades).reduce((a, g) => a + g.configuracoes, 0) * 10} treinos)`, "busca", true],
+      ["README, RELATORIO, notebooks, DIARIO", "Na raiz do repositório; notebooks 01 e 02 em ordem", "repositorio", true],
+      ["DIARIO com datas e o que falhou", `${D.diario.length} sessões datadas; a 2ª lista o que deu errado`, "diario", true],
+      ["Apresentação de 12/12", "Problema, decisão mais difícil e resultado: este deck", "cofre", true],
+    ];
+    const t = $("#tabela-req");
+    t.innerHTML = `<thead><tr><th></th><th>O que o enunciado pede</th><th>Onde está</th><th>Slide</th></tr></thead><tbody>${linhas.map(([req, onde, id, ok], i) =>
+      `<tr data-ir="${id}" style="transition-delay:${0.2 + i * 0.1}s"><td class="st ${ok ? "ok" : "atencao"}">${ok ? "✓" : "!"}</td><th>${req}</th><td>${onde}</td><td class="ir">${slideDe(id) + 1} →</td></tr>`).join("")}</tbody>`;
+    t.querySelectorAll("tr[data-ir]").forEach(tr => tr.addEventListener("click", () => vai(slideDe(tr.dataset.ir))));
+    aparecer([...t.querySelectorAll("tbody tr")]);
+  };
+
   // ---------- navegação ----------
   const slides = [...document.querySelectorAll(".slide")];
   let atual = -1;

@@ -118,6 +118,114 @@ def busca():
     return grades
 
 
+# Onde cada tratamento está no código: (fase, título, porquê, arquivo, trecho procurado, nº de linhas, notebook).
+TRATAMENTOS = [
+    ("Exploração", "Carregar a base", "Baixa a base 697 da UCI: X com os 36 atributos e y com a situação.",
+     "src/run_experiments.py", "def load_data", 6, "01 · §1 Os dados"),
+    ("Exploração", "Ausentes e duplicadas", "Antes de modelar: tamanho, ausentes, duplicadas e distribuição do alvo.",
+     "notebooks/01_analise_e_modelagem.ipynb", "X, y = rx.load_data()", 4, "01 · §1 Os dados"),
+    ("Exploração", "O zero que não é nota", "718 alunos com nota 0 e nenhuma aprovação: o zero quer dizer \"sem nota\".",
+     "notebooks/01_analise_e_modelagem.ipynb", 'print("Nota do 1º semestre igual a 0:"', 4, "01 · §2 Exploração"),
+    ("Exploração", "Médias por classe", "Quais atributos separam Evadiu, Matriculado e Concluiu.",
+     "notebooks/01_analise_e_modelagem.ipynb", 'cols = [a, g, "Tuition fees up to date"', 2, "01 · §2 Exploração"),
+    ("Preparação", "Nota 0 vira ausente", "Consequência da exploração: o zero vira ausente antes do Pipeline.",
+     "src/run_experiments.py", "# Nota 0 no 1º semestre", 4, "01 · §3 Preparação"),
+    ("Preparação", "2º semestre fora", "Os cenários A e B nunca recebem o 2º semestre: a previsão chegaria tarde demais.",
+     "src/run_experiments.py", "first_sem = [c for c in X.columns", 5, "01 · §3 Preparação"),
+    ("Preparação", "Mediana + indicador e escala", 'A nota ausente recebe a mediana e uma coluna "sem nota"; tudo é padronizado.',
+     "src/run_experiments.py", '("num", Pipeline([', 4, "01 · §3 Preparação"),
+    ("Preparação", "One-hot e categorias raras", 'Os 9 códigos viram colunas 0/1; códigos com menos de 10 alunos viram "infrequente".',
+     "src/run_experiments.py", '("cat", OneHotEncoder', 1, "01 · §3 Preparação"),
+    ("Modelos", "Linear e árvore", "Regressão Logística (linear) e Árvore de Decisão, com class_weight e a grade de busca de cada uma.",
+     "src/run_experiments.py", '"LogisticRegression": (', 8, "01 · §4 Modelos"),
+    ("Modelos", "Conjunto e livre", "Random Forest (conjunto) e SVM (escolha livre), com class_weight e a grade de busca de cada um.",
+     "src/run_experiments.py", '"RandomForest": (', 9, "01 · §4 Modelos"),
+    ("Modelos", "Busca de hiperparâmetros", "GridSearchCV com critério macro-F1 nas mesmas 5 partições.",
+     "src/run_experiments.py", "search = GridSearchCV(", 3, "01 · §4 Modelos"),
+    ("Avaliação", "Divisão treino/teste", "Uma divisão estratificada 80/20, a mesma para os dois cenários.",
+     "src/run_experiments.py", "idx_train, idx_test = train_test_split(", 3, "01 · §4 Modelos"),
+    ("Avaliação", "Validação cruzada", "5 partições estratificadas, só no treino, iguais para todos os modelos.",
+     "src/run_experiments.py", "cv = StratifiedKFold(", 1, "01 · §4 Modelos"),
+    ("Avaliação", "Modelo final e teste", "Escolhe pelo maior macro-F1 na validação; só esse modelo é avaliado no teste.",
+     "src/run_experiments.py", "# Modelo final: maior macro-F1", 5, "01 · §5 Avaliação final"),
+    ("Avaliação", "Sensibilidade sem financeiros", "Refaz a busca sem mensalidade e dívida, só com validação cruzada.",
+     "src/analise_sensibilidade.py", "X_train = feats.drop(columns=FINANCEIROS)", 3, "02 · §1"),
+    ("Avaliação", "SVM com grade maior", "Confere se a grade original limitava o SVM (C ficou no maior valor).",
+     "src/analise_sensibilidade.py", 'grade = {"model__C": [1.0', 3, "02 · §2"),
+]
+
+ARQUIVOS = [
+    ("README.md", "O problema, os dados, como rodar e os resultados principais.", "escrito pelo grupo", "README.md"),
+    ("RELATORIO.md", "A análise completa: base, metodologia, preparação justificada, resultados, discussão e limitações.", "escrito pelo grupo", "RELATORIO.md"),
+    ("DIARIO.md", "Uma entrada por sessão, com data: o que tentamos, o que deu errado, o que decidimos e por quê.", "escrito pelo grupo", "DIARIO.md"),
+    ("requirements.txt", "Bibliotecas e versões mínimas: pandas, scikit-learn, ucimlrepo, jupyter…", "escrito pelo grupo", "como rodar"),
+    ("notebooks/01_analise_e_modelagem.ipynb", "O trabalho em ordem: dados → exploração → preparação → modelos → teste → respostas.", "importa src/run_experiments.py", "notebooks/"),
+    ("notebooks/02_analise_sensibilidade.ipynb", "Verificações depois do teste, só com validação cruzada.", "importa src/analise_sensibilidade.py", "notebooks/"),
+    ("src/run_experiments.py", "Preparação, modelos, validação cruzada e avaliação final. Os notebooks importam daqui.", "gera os arquivos de results/", "preparação · modelos · avaliação"),
+    ("src/analise_sensibilidade.py", "Sem atributos financeiros e SVM com grade maior, só no treino.", "gera results/sensibilidade_cv.csv", "avaliação honesta"),
+    ("src/exportar_web.py", "Leva os números e o modelo do simulador para a apresentação.", "gera docs/dados.js", "apresentação"),
+    ("results/README.md", "Explica cada arquivo de resultado.", "escrito pelo grupo", "resultados"),
+    ("results/cv_comparison.csv", "Macro-F1 médio e desvio dos 4 modelos × 2 cenários, com os melhores hiperparâmetros.", "run_experiments.py", "validação cruzada"),
+    ("results/cv_fold_scores.csv", "Macro-F1 de cada partição, modelo e cenário.", "run_experiments.py", "validação cruzada"),
+    ("results/cv_ganho_cenario_B.csv", "Ganho do cenário B sobre o A, por modelo: médio, mínimo e máximo.", "run_experiments.py", "pergunta de pesquisa"),
+    ("results/final_test.json", "A avaliação final no teste: métricas, relatório por classe e matriz de confusão.", "run_experiments.py", "teste"),
+    ("results/experiment_metadata.json", "Atributos de cada cenário, sementes e configuração.", "run_experiments.py", "reprodutibilidade"),
+    ("results/sensibilidade_cv.csv", "Resultados da análise de sensibilidade.", "analise_sensibilidade.py", "avaliação honesta"),
+    ("results/versao_1/", "A primeira execução, mantida para comparar com a versão atual.", "versão antiga do script", "DIARIO.md (tentativas)"),
+    ("docs/", "Esta apresentação, publicada pelo GitHub Pages: index.html, estilo.css, app.js, modelo.js e dados.js.", "exportar_web.py gera dados.js", "apresentação"),
+]
+
+
+def repositorio():
+    """Mapa de arquivos, trechos de código de cada tratamento e sessões do diário, lidos do próprio repositório."""
+    R = rx.ROOT
+    arquivos = []
+    for caminho, oque, origem, req in ARQUIVOS:
+        p = R / caminho
+        if p.is_dir():
+            tam = f"{sum(1 for f in p.iterdir() if f.is_file() and not f.name.startswith('.'))} arquivos"
+        elif p.suffix == ".ipynb":
+            nb = json.loads(p.read_text(encoding="utf-8"))
+            tam = f"{len(nb['cells'])} células"
+        elif p.suffix == ".csv":
+            tam = f"{len(pd.read_csv(p))} linhas de dados"
+        else:
+            tam = f"{len(p.read_text(encoding='utf-8').splitlines())} linhas"
+        arquivos.append({"caminho": caminho, "oque": oque, "origem": origem, "requisito": req, "tamanho": tam})
+
+    codigo = []
+    for fase, titulo, porque, arq, trecho, n, nb in TRATAMENTOS:
+        if arq.endswith(".ipynb"):
+            cells = json.loads((R / arq).read_text(encoding="utf-8"))["cells"]
+            k = next(k for k, c in enumerate(cells) if c["cell_type"] == "code" and trecho in "".join(c["source"]))
+            linhas = "".join(cells[k]["source"]).splitlines()
+            onde = f"{arq} · célula {k + 1}"
+        else:
+            linhas = (R / arq).read_text(encoding="utf-8").splitlines()
+            onde = None
+        i = next(k for k, l in enumerate(linhas) if trecho in l)
+        bloco = linhas[i:i + n]
+        recuo = min(len(l) - len(l.lstrip()) for l in bloco if l.strip())
+        codigo.append({"fase": fase, "titulo": titulo, "porque": porque, "arquivo": arq,
+                       "onde": onde or f"{arq}:{i + 1}",
+                       "trecho": "\n".join(l[recuo:] for l in bloco), "notebook": nb})
+
+    diario = []
+    texto = (R / "DIARIO.md").read_text(encoding="utf-8")
+    for bloco in texto.split("\n## ")[1:]:
+        titulo = bloco.splitlines()[0].strip()
+        data = next((l.split("**Data:**")[1].strip() for l in bloco.splitlines() if "**Data:**" in l), "")
+        quem = next((l.split("**Participantes:**")[1].strip().rstrip(".") for l in bloco.splitlines() if "**Participantes:**" in l), "")
+        diario.append({"titulo": titulo, "data": data.replace("-", "/"), "participantes": quem})
+
+    secoes = {}
+    for nb in ["notebooks/01_analise_e_modelagem.ipynb", "notebooks/02_analise_sensibilidade.ipynb"]:
+        cells = json.loads((R / nb).read_text(encoding="utf-8"))["cells"]
+        secoes[nb] = [l.lstrip("# ").strip() for c in cells if c["cell_type"] == "markdown"
+                      for l in "".join(c["source"]).splitlines() if l.startswith("## ")]
+    return {"arquivos": arquivos, "codigo": codigo, "diario": diario, "secoes_notebook": secoes}
+
+
 def exportar_modelo(B, y, idx_train):
     best = pd.read_csv(rx.OUT / "cv_comparison.csv")
     row = best[(best.scenario == "B_ingresso_mais_1o_semestre") & (best.model == "LogisticRegression")].iloc[0]
@@ -237,6 +345,7 @@ def main():
         "grades": busca(),
         "n_treino": int(len(idx_train)), "n_teste": int(len(X) - len(idx_train)),
         **est,
+        **repositorio(),
         "cv_v1": tab(v1, ["scenario", "model", "cv_macro_f1_mean", "test_macro_f1"]),
         "folds": tab(folds, ["scenario", "model", "fold", "macro_f1"]),
         "sensibilidade": tab(sens, ["analise", "scenario", "model", "cv_original", "cv_macro_f1_mean"]),
