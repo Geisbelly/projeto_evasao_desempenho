@@ -1,10 +1,14 @@
 """Experimentos reproduzíveis para o projeto de evasão e desempenho acadêmico.
 
-Desenho (versão 2):
+Desenho (versão atual):
 - uma única divisão treino/teste estratificada, a mesma para os dois cenários;
 - busca de hiperparâmetros e validação cruzada só no treino, para os quatro modelos;
 - comparação entre cenários (A x B) e entre modelos feita só com a validação cruzada;
-- o conjunto de teste é usado UMA vez, no modelo final escolhido pela validação cruzada.
+- nesta versão, o teste é avaliado só no modelo final escolhido pela validação cruzada.
+
+Ressalva: a mesma divisão de teste já foi avaliada nos oito modelos da versão 1
+(results/versao_1/). O resultado desta versão não é totalmente independente do
+histórico do projeto. Não use o teste para selecionar ou ajustar modelos.
 
 Execute a partir da raiz do repositório:  python src/run_experiments.py
 """
@@ -226,7 +230,7 @@ def main():
     print("\nGanho do cenário B sobre o A (macro-F1, por partição):")
     print(gain_table.round(3).to_string())
     print(f"\nModelo final: {best['scenario']} / {best['model']}")
-    print(f"Teste (uma vez): macro-F1 = {final['test_macro_f1']:.3f} | "
+    print(f"Teste (avaliação final da versão atual): macro-F1 = {final['test_macro_f1']:.3f} | "
           f"acurácia = {final['test_accuracy']:.3f} | recall Dropout = {final['test_recall_dropout']:.3f}")
     print(f"Arquivos em {OUT}")
 

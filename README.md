@@ -35,10 +35,10 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
     ├── cv_comparison.csv       # validação cruzada: 4 modelos × 2 cenários
     ├── cv_fold_scores.csv      # macro-F1 de cada partição
     ├── cv_ganho_cenario_B.csv  # ganho do cenário B sobre o A, por modelo
-    ├── final_test.json         # avaliação única no teste (modelo final)
+    ├── final_test.json         # avaliação final na versão atual; consulte a ressalva histórica
     ├── sensibilidade_cv.csv    # sem atributos financeiros e SVM com grade maior
     ├── experiment_metadata.json
-    └── versao_1/               # primeira execução (26/10), mantida para comparação
+    └── versao_1/               # primeira execução (22/10), mantida para comparação
 ```
 
 ## Como executar
@@ -67,7 +67,8 @@ Abra `notebooks/01_analise_e_modelagem.ipynb` e depois `notebooks/02_analise_sen
 - Preparação dentro de `Pipeline`: one-hot nos 9 atributos codificados (curso, profissão dos pais etc.), padronização dos numéricos, nota 0 do 1º semestre tratada como "sem nota".
 - Quatro modelos, todos com busca de hiperparâmetros: Regressão Logística (linear), Árvore de Decisão, Random Forest (conjunto) e SVM (livre).
 - Uma divisão estratificada treino/teste (80/20), a mesma para os dois cenários. Toda a comparação usa validação cruzada estratificada de 5 partições, só no treino.
-- **O teste é usado uma vez**, no modelo de maior macro-F1 na validação cruzada.
+- Na versão atual, o teste foi avaliado apenas no modelo final. Porém, a mesma divisão já havia sido avaliada em oito modelos na versão 1; portanto, o conjunto não é uma avaliação totalmente independente ao longo de todo o projeto.
+- A validação cruzada de 5 partições também foi usada para escolher hiperparâmetros e o melhor cenário/modelo. Como não é aninhada, suas médias podem estar otimistas.
 
 ## Resultados principais
 | | Macro-F1 |

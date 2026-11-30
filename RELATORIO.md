@@ -8,7 +8,7 @@
 
 ## Resumo
 
-Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal, e o conjunto de teste foi usado uma única vez, no modelo final. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e em todas as partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. A classe mais difícil foi *Enrolled* (F1 de 0,46). Uma análise de sensibilidade, feita só com validação cruzada, mostrou que retirar os atributos financeiros de registro incerto reduz o macro-F1 em 0,02 a 0,05, mas mantém o ganho do primeiro semestre. Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
+Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal. Na versão atual, o teste foi avaliado apenas no modelo final; entretanto, a mesma divisão já havia sido avaliada nos oito modelos da versão 1, de modo que a medida final não é totalmente independente do histórico do projeto. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. Um bootstrap das previsões já registradas estimou intervalo de 95% de 0,636 a 0,701 para o macro-F1, condicionado a esse modelo e a essas previsões. A classe mais difícil foi *Enrolled* (F1 de 0,46). Uma análise de sensibilidade, feita só com validação cruzada, mostrou que retirar os atributos financeiros de registro incerto reduz o macro-F1 em 0,02 a 0,05, mas mantém o ganho do primeiro semestre. Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
 
 **Palavras-chave:** evasão acadêmica; ensino superior; desempenho acadêmico; Machine Learning; classificação.
 
@@ -67,7 +67,7 @@ Os atributos se dividem em: características do ingresso e socioeconômicas (cur
 
 ### 3.2 Justificativa da escolha
 
-A base atende aos requisitos da atividade: tem mais de 1.000 linhas (4.424) e mais de 6 atributos (36). Ela também tem relação direta com o problema de pesquisa, porque traz informações de estudantes do ensino superior, uma variável-alvo com três categorias e indicadores acadêmicos separados por semestre. Essa separação é o que permite comparar o que se sabe no ingresso com o que se sabe depois do primeiro semestre.
+A base atende aos requisitos quantitativos informados: tem mais de 1.000 linhas (4.424) e mais de 6 atributos (36). Ela também tem relação direta com o problema de pesquisa, porque traz informações de estudantes do ensino superior, uma variável-alvo com três categorias e indicadores acadêmicos separados por semestre. Essa separação é o que permite comparar o que se sabe no ingresso com o que se sabe depois do primeiro semestre. Conforme o registro do grupo, a escolha foi comunicada pessoalmente ao docente em 22/10/2026, aprovada, e a exclusividade da base foi confirmada. Ainda é necessário verificar se essa base já havia sido utilizada como exemplo ou conteúdo nas aulas, conforme a restrição do enunciado.
 
 ### 3.3 Limitações da fonte
 
@@ -77,7 +77,7 @@ Os resultados não devem ser generalizados automaticamente para instituições b
 
 ### 3.4 Fontes complementares para contextualização
 
-Como apoio à fundamentação do problema, foram identificadas fontes institucionais brasileiras:
+Como apoio à contextualização do problema, foram identificadas fontes institucionais brasileiras:
 
 - **INEP — Indicadores de Fluxo da Educação Superior:** informações relacionadas à trajetória dos estudantes no ensino superior.
 - **INEP — Censo da Educação Superior:** dados sobre instituições, cursos, matrículas e outras dimensões do ensino superior brasileiro.
@@ -95,7 +95,7 @@ O trabalho está em `notebooks/01_analise_e_modelagem.ipynb` (exploração, mode
 
 ### 4.2 Análise exploratória
 
-A exploração verificou tipos, ausentes, duplicatas, distribuição do alvo e diferenças descritivas entre as classes. Os principais achados estão na seção 5.1 e orientaram as decisões de preparação.
+A exploração verificou tipos, ausentes, duplicatas, distribuição do alvo e diferenças descritivas entre as classes. Os principais achados estão na seção 5.1 e orientaram as decisões de preparação. Conforme o notebook, essa exploração descritiva foi feita antes da divisão e incluiu a base completa, inclusive os registros que depois ficaram no teste. Portanto, o teste não permaneceu completamente intocado para análise descritiva, embora as métricas de teste não tenham orientado a seleção na versão atual.
 
 ### 4.3 Definição dos cenários de previsão
 
@@ -134,10 +134,12 @@ Foram avaliados quatro modelos, **todos com busca de hiperparâmetros** (`GridSe
 
 - **Divisão única** treino/teste estratificada, 80/20 (3.539 / 885 estudantes), `random_state=42`. É a mesma divisão para os dois cenários, então os estudantes do teste são os mesmos.
 - **Validação cruzada** estratificada em 5 partições, embaralhadas com semente fixa, só no treino. As partições são as mesmas para todos os modelos e cenários, o que permite comparar A e B partição a partição.
-- **Escolha do modelo final:** maior macro-F1 médio na validação cruzada, decidido antes de olhar o teste.
-- **Teste usado uma vez,** só no modelo final, após o reajuste com todo o treino.
+- **Escolha do modelo final:** maior macro-F1 médio na validação cruzada, antes da avaliação final do teste nesta versão. A mesma divisão já havia sido avaliada na versão 1, conforme a ressalva abaixo.
+- **Avaliação final na versão atual:** só o modelo final foi avaliado no teste, após o reajuste com todo o treino. Contudo, a mesma divisão de teste já havia sido avaliada nos oito modelos da versão 1; a métrica atual não deve ser apresentada como inteiramente independente.
 
-**Mudança em relação à primeira versão.** Na primeira execução (26/10, resultados guardados em `results/versao_1/`), os 8 modelos (4 modelos × 2 cenários) foram avaliados no teste, e só dois tinham busca de hiperparâmetros. Isso usava o teste 8 vezes. Se a escolha fosse feita olhando esses números, o teste deixaria de ser uma estimativa honesta. Na versão atual, toda comparação usa só a validação cruzada, e o teste aparece uma vez. A comparação entre versões está na seção 5.3.
+**Validação cruzada não aninhada.** As mesmas cinco partições são usadas tanto para escolher os hiperparâmetros (`GridSearchCV`) quanto para apresentar as médias de macro-F1 e escolher entre modelos/cenários. Como não há uma camada externa independente, essas médias podem estar otimistas devido à seleção. A comparação entre A e B usa partições pareadas e é consistente entre os modelos, mas não elimina esse viés.
+
+**Histórico do teste.** Na primeira execução (22/10, resultados guardados em `results/versao_1/`), os 8 modelos (4 modelos × 2 cenários) foram avaliados na mesma divisão de teste, e só dois tinham busca de hiperparâmetros. Na versão atual, as comparações passaram para a validação cruzada e apenas o modelo final foi novamente avaliado no teste. Assim, houve uma avaliação final na versão atual, mas o conjunto de teste já havia sido observado anteriormente e não pode ser tratado como totalmente independente ao longo do projeto. A comparação entre versões está na seção 5.3.
 
 ### 4.7 Métricas de avaliação
 
@@ -185,7 +187,7 @@ No cenário B, Random Forest, SVM e Regressão Logística ficaram praticamente e
 
 ### 5.3 Ajuste de hiperparâmetros
 
-Todos os quatro modelos passaram por busca em grade com validação cruzada de 5 partições e critério macro-F1 (grades na seção 4.5). A tabela abaixo compara com a primeira versão (26/10), que usava a mesma divisão e as mesmas partições, mas tratava os códigos como números e não ajustava a árvore nem o SVM:
+Todos os quatro modelos passaram por busca em grade com validação cruzada de 5 partições e critério macro-F1 (grades na seção 4.5). A tabela abaixo compara com a primeira versão (22/10), que usava a mesma divisão e as mesmas partições, mas tratava os códigos como números e não ajustava a árvore nem o SVM:
 
 | Modelo | Versão 1, cenário A | Versão 2, cenário A | Versão 1, cenário B | Versão 2, cenário B |
 |---|---|---|---|---|
@@ -217,7 +219,7 @@ Como as partições de validação são as mesmas nos dois cenários, foi possí
 
 Essa melhora mostra que os indicadores do 1º semestre ajudam a **prever** a situação final. Ela não mostra que o desempenho **causa** a evasão: um estudante que já pretende sair pode simplesmente deixar de fazer as avaliações.
 
-### 5.5 Avaliação final no teste (uma única vez)
+### 5.5 Avaliação final no teste
 
 Modelo final: **Random Forest, cenário B** (`n_estimators=400`, `max_depth=20`, `min_samples_leaf=1`), reajustado com todo o treino e avaliado nos 885 estudantes reservados.
 
@@ -242,13 +244,15 @@ Modelo final: **Random Forest, cenário B** (`n_estimators=400`, `max_depth=20`,
 | Enrolled | 36 | **77** | 46 |
 | Graduate | 19 | 48 | **375** |
 
-O resultado no teste (0,670) ficou 0,025 abaixo da validação cruzada (0,695). A queda é pequena e esperada, já que o modelo foi escolhido como o melhor de oito. Isso indica que a estimativa da validação cruzada era confiável.
+O macro-F1 no teste ficou 0,025 abaixo da média de validação cruzada. Essa diferença, por si só, não demonstra que a validação cruzada seja confiável: os hiperparâmetros e o modelo foram escolhidos nas mesmas partições usadas para calcular a média, o que pode produzir otimismo.
+
+Como medida descritiva da incerteza amostral do teste, foi feito bootstrap pareado das 885 combinações já registradas de classe real e prevista, usando a matriz de confusão, 20.000 reamostragens e intervalo percentil de 95% (semente 42). O intervalo estimado para o macro-F1 é **0,636–0,701**. Esse intervalo é condicionado ao modelo treinado e às previsões existentes; não corrige a consulta histórica do conjunto de teste, o viés de seleção nem a incerteza de treinamento.
 
 ### 5.6 Erros de classificação
 
 - **Evadidos não encontrados:** 93 dos 284 (33%). Desses, 52 foram previstos como *Enrolled* e 41 como *Graduate*. São os erros mais caros num uso de apoio, porque o estudante em risco não seria contatado.
 - **Falsos alarmes de evasão:** 55 estudantes (36 *Enrolled* e 19 *Graduate*) foram previstos como *Dropout*. A precisão de 0,776 significa que pouco mais de 1 em cada 5 alertas de evasão seria para alguém que não evadiu.
-- ***Enrolled* é a classe mais difícil:** só 77 dos 159 acertos (recall de 0,484), com erros divididos entre as outras duas classes. Faz sentido, porque "ainda matriculado" não é um desfecho final: parte desses estudantes vai concluir e parte vai evadir depois do período observado.
+- ***Enrolled* é a classe mais difícil:** 77 dos 159 estudantes dessa classe foram classificados corretamente (recall de 0,484), com erros divididos entre as outras duas classes. Faz sentido, porque "ainda matriculado" não é um desfecho final: parte desses estudantes vai concluir e parte vai evadir depois do período observado.
 
 ### 5.7 Análise de sensibilidade (só validação cruzada)
 
@@ -260,7 +264,7 @@ Depois do teste final, verificamos duas dúvidas sem usar o teste de novo (`note
 |---|---|---|---|---|---|
 | Regressão Logística | 0,573 | 0,538 | 0,684 | 0,655 | +0,118 |
 | Árvore de Decisão | 0,522 | 0,487 | 0,628 | 0,609 | +0,123 |
-| Random Forest | 0,593 | 0,552 | 0,695 | 0,663 | +0,112 |
+| Random Forest | 0,593 | 0,552 | 0,695 | 0,662 | +0,112 |
 | SVM | 0,582 | 0,537 | 0,685 | 0,658 | +0,121 |
 
 - Sem os dois atributos, o macro-F1 cai de 0,02 a 0,05, mais no cenário A do que no B.
@@ -276,7 +280,7 @@ O desempenho no primeiro semestre tem associação forte com a situação acadê
 
 Entre as famílias de modelos, a diferença foi pequena. Random Forest, SVM e Regressão Logística ficaram dentro de um desvio-padrão uns dos outros no cenário B. Isso sugere que boa parte do sinal é capturada por relações quase lineares (mais aprovações, menos evasão), e que um modelo simples e interpretável como a Regressão Logística seria uma alternativa razoável à Random Forest, perdendo apenas 0,011 de macro-F1 na validação. A Árvore de Decisão isolada foi a mais fraca, mesmo com ajuste, o que é coerente com sua variância maior.
 
-A decisão mais difícil do trabalho foi a avaliação. A primeira versão comparava os oito modelos diretamente no teste. Os números pareciam bons, mas usar o teste para escolher o modelo o transforma em mais um conjunto de validação, e a estimativa final deixa de ser honesta. Refazer a avaliação para que o teste fosse usado uma única vez obrigou a mover toda a comparação para a validação cruzada. Em troca, o número final (0,670) é uma estimativa confiável, e ficou próximo do previsto pela validação.
+A decisão mais difícil do trabalho foi a avaliação. A primeira versão comparava os oito modelos diretamente no teste. A versão atual moveu as comparações para a validação cruzada e reservou a avaliação no teste ao modelo final; ainda assim, como a mesma divisão já fora consultada na versão 1, o macro-F1 de 0,670 deve ser interpretado com ressalva, não como estimativa totalmente independente. Além disso, a validação cruzada não aninhada pode superestimar o desempenho selecionado.
 
 Também se mostrou importante olhar os dados antes de modelar. Tratar a nota 0 como "sem nota" e converter os códigos em categorias trouxe ganhos de até +0,05 nos modelos lineares. Nenhuma dessas decisões teria aparecido só olhando as métricas.
 
@@ -287,6 +291,8 @@ Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evad
 **Origem dos dados:** a base corresponde a uma única instituição de Portugal. Os resultados não representam necessariamente a realidade de outras instituições ou países.
 
 **Momento das variáveis:** a documentação não informa quando `Tuition fees up to date` e `Debtor` foram registrados. A análise de sensibilidade (seção 5.7) mostra que, sem eles, o macro-F1 cai cerca de 0,03 e o ganho do primeiro semestre se mantém. Se forem posteriores ao primeiro semestre, o resultado do teste está otimista nessa medida.
+
+**Seleção e teste:** a validação cruzada não é aninhada, pois as mesmas partições foram usadas para ajustar hiperparâmetros, comparar modelos/cenários e calcular as médias reportadas. Além disso, a mesma divisão de teste foi avaliada nos oito modelos da versão 1 e no modelo final da versão atual. O bootstrap reportado na seção 5.5 expressa apenas a incerteza amostral das previsões já obtidas; não remove esses efeitos.
 
 **Classe *Enrolled*:** representa estudantes sem desfecho final no momento da coleta, o que torna essa classe ambígua por natureza e limita o desempenho possível.
 
@@ -302,14 +308,18 @@ Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evad
 
 ## 8. Conclusão
 
-Os indicadores de desempenho do primeiro semestre acrescentam capacidade preditiva relevante à previsão da situação acadêmica. O macro-F1 subiu de 0,59 (só ingresso) para cerca de 0,70 (ingresso + 1º semestre) na validação cruzada, de forma consistente nos quatro modelos e em todas as partições. O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 no teste, avaliado uma única vez, e identificou 67% dos estudantes que evadiram. A Regressão Logística ficou muito próxima, o que a torna uma alternativa interpretável. A classe *Enrolled* foi a mais difícil (F1 de 0,46), por representar uma situação ainda sem desfecho.
+Os indicadores de desempenho do primeiro semestre acrescentam capacidade preditiva relevante à previsão da situação acadêmica. O macro-F1 subiu de 0,59 (só ingresso) para cerca de 0,70 (ingresso + 1º semestre) na validação cruzada, de forma consistente nos quatro modelos e em todas as partições, embora a estimativa possa estar otimista por não usar validação aninhada. O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 na avaliação final do teste e identificou 67% dos estudantes que evadiram. A mesma divisão de teste já havia sido consultada na versão 1, então o resultado deve ser tratado com essa ressalva. A Regressão Logística ficou muito próxima, o que a torna uma alternativa interpretável. A classe *Enrolled* foi a mais difícil (F1 de 0,46), por representar uma situação ainda sem desfecho.
 
-As principais limitações são a origem em uma única instituição, a incerteza sobre o momento de registro de atributos financeiros (que, se retirados, custam cerca de 0,03 de macro-F1 sem mudar a conclusão) e a natureza observacional dos dados. Como continuidade, sugere-se avaliar com dados de outras instituições e estudar o limiar de decisão para equilibrar evadidos não encontrados e alertas falsos.
+As principais limitações são a origem em uma única instituição, a incerteza sobre o momento de registro de atributos financeiros (que, se retirados, custam cerca de 0,03 de macro-F1 sem mudar a conclusão), a validação cruzada não aninhada, a consulta histórica do teste e a natureza observacional dos dados. Como continuidade, sugere-se avaliar com dados de outras instituições e estudar o limiar de decisão para equilibrar evadidos não encontrados e alertas falsos.
 
 ## Referências
 
 UCI MACHINE LEARNING REPOSITORY. *Predict Students' Dropout and Academic Success*. Disponível em: https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success. Acesso em: 30 nov. 2026.
 
 BRASIL. INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). *Indicadores de Fluxo da Educação Superior*. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-fluxo-da-educacao-superior. Acesso em: 26 out. 2026.
+
+BRASIL. INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). *Censo da Educação Superior*. Disponível em: https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-da-educacao-superior. Acesso em: 30 nov. 2026.
+
+BRASIL. MINISTÉRIO DA EDUCAÇÃO (MEC). *Plataforma Nilo Peçanha*. Disponível em: https://www.gov.br/mec/pt-br/pnp. Acesso em: 30 nov. 2026.
 
 PEDREGOSA, F. et al. Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, v. 12, p. 2825–2830, 2011.
