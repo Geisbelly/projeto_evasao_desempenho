@@ -121,17 +121,18 @@ Já existia uma primeira execução do script, com resultados de 26/10 que agora
 - **Ganho do 1º semestre:** cerca de +0,10 de macro-F1 em todos os modelos e em todas as partições (menor ganho: +0,067).
 - **Comparação com a versão 1:** a Regressão Logística e o SVM ganharam cerca de +0,05 no cenário A, principalmente pelo one-hot. A árvore ganhou +0,06 no cenário B com o ajuste. A Random Forest quase não mudou.
 - **Teste, uma vez:** Random Forest no cenário B, com macro-F1 de 0,670, acurácia de 0,727 e recall de *Dropout* de 0,673. *Enrolled* é a classe mais difícil (F1 de 0,46).
+- **Sensibilidade, depois do teste e só com validação cruzada** (`notebooks/02_analise_sensibilidade.ipynb`):
+  - Sem `Tuition fees up to date` e `Debtor`, o macro-F1 cai de 0,02 a 0,05, mas o ganho do 1º semestre continua (+0,11 a +0,12). Não trocamos o modelo final, porque escolher de novo depois de ver o teste seria usá-lo duas vezes.
+  - SVM com grade maior (C de 1 a 100): o melhor continuou sendo C=3, agora no meio da grade. A grade original não estava limitando.
 
 ### 6. Pontos em aberto
 
-- Não sabemos em que momento `Tuition fees up to date` e `Debtor` foram registrados. Se for depois do 1º semestre, eles carregam informação do futuro. Mantivemos os dois e registramos isso como limitação.
-- No SVM, o melhor `C` ficou no limite da grade (3). Ampliar a grade pode render um pouco mais, mas a diferença esperada é menor que o desvio.
+- Continuamos sem saber em que momento `Tuition fees up to date` e `Debtor` foram registrados. A análise de sensibilidade mediu o efeito (cerca de 0,03 de macro-F1), e o relatório registra isso como limitação.
 
 ### 7. Próximos passos
 
 1. Revisar com o grupo o relatório e as decisões desta sessão.
-2. Se der tempo, testar os cenários sem os atributos financeiros.
-3. Preparar a apresentação de 12/12: o problema, a decisão mais difícil (refazer a avaliação para usar o teste uma vez só) e o resultado.
+2. Preparar a apresentação de 12/12: o problema, a decisão mais difícil (refazer a avaliação para usar o teste uma vez só) e o resultado.
 
 ---
 

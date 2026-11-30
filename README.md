@@ -26,36 +26,40 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
 ├── DIARIO.md
 ├── requirements.txt
 ├── notebooks/
-│   └── 01_analise_e_modelagem.ipynb
+│   ├── 01_analise_e_modelagem.ipynb     # exploração, modelos e teste final
+│   └── 02_analise_sensibilidade.ipynb   # verificações depois do teste (só validação cruzada)
 ├── src/
-│   └── run_experiments.py      # preparação, modelos e avaliação (o notebook importa daqui)
+│   ├── run_experiments.py      # preparação, modelos e avaliação (os notebooks importam daqui)
+│   └── analise_sensibilidade.py
 └── results/
     ├── cv_comparison.csv       # validação cruzada: 4 modelos × 2 cenários
     ├── cv_fold_scores.csv      # macro-F1 de cada partição
     ├── cv_ganho_cenario_B.csv  # ganho do cenário B sobre o A, por modelo
     ├── final_test.json         # avaliação única no teste (modelo final)
+    ├── sensibilidade_cv.csv    # sem atributos financeiros e SVM com grade maior
     ├── experiment_metadata.json
     └── versao_1/               # primeira execução (26/10), mantida para comparação
 ```
 
 ## Como executar
-Recomendado: Python 3.10–3.12.
+Python 3.10 ou mais recente (testado com 3.14 e scikit-learn 1.9).
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # macOS/Linux
 # .venv\Scripts\activate         # Windows
 pip install -r requirements.txt
-python src/run_experiments.py
+python src/run_experiments.py        # modelos e teste final
+python src/analise_sensibilidade.py   # depois do anterior; só validação cruzada
 ```
 
-O primeiro acesso requer conexão à internet para obter a base pelo pacote `ucimlrepo`. Os resultados são gravados em `results/`. A execução completa leva cerca de 1 minuto.
+O primeiro acesso requer conexão à internet para obter a base pelo pacote `ucimlrepo`. Os resultados são gravados em `results/`. Cada script leva cerca de 1 a 2 minutos.
 
 Para executar o notebook:
 ```bash
 jupyter notebook
 ```
-Abra `notebooks/01_analise_e_modelagem.ipynb` e execute as células em ordem.
+Abra `notebooks/01_analise_e_modelagem.ipynb` e depois `notebooks/02_analise_sensibilidade.ipynb`, executando as células em ordem.
 
 ## Desenho metodológico
 - Alvo multiclasse: `Dropout` (evadiu), `Enrolled` (matriculado) e `Graduate` (concluiu).

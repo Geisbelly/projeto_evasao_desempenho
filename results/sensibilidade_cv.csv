@@ -1,0 +1,10 @@
+analise,scenario,model,cv_macro_f1_mean,cv_macro_f1_std,best_params,cv_original,diferenca
+sem_financeiros,A_ingresso,LogisticRegression,0.5377169959527823,0.012328719471273304,"{""model__C"": 1.0}",0.5730868823232846,-0.03536988637050231
+sem_financeiros,A_ingresso,DecisionTree,0.4865614645595481,0.012697214849807755,"{""model__max_depth"": 5, ""model__min_samples_leaf"": 10}",0.5219552281604869,-0.03539376360093882
+sem_financeiros,A_ingresso,RandomForest,0.5518133285971502,0.007377738732216975,"{""model__max_depth"": null, ""model__min_samples_leaf"": 3, ""model__n_estimators"": 400}",0.5926123107538511,-0.04079898215670097
+sem_financeiros,A_ingresso,SVM,0.5368943068796399,0.013998946205729489,"{""model__C"": 3.0, ""model__gamma"": 0.01}",0.5819241544335988,-0.04502984755395889
+sem_financeiros,B_ingresso_mais_1o_semestre,LogisticRegression,0.6553391846495084,0.017229345405879923,"{""model__C"": 0.1}",0.6838517669226121,-0.028512582273103715
+sem_financeiros,B_ingresso_mais_1o_semestre,DecisionTree,0.60923500132723,0.021496928809095272,"{""model__max_depth"": 8, ""model__min_samples_leaf"": 30}",0.6279682783178987,-0.018733276990668735
+sem_financeiros,B_ingresso_mais_1o_semestre,RandomForest,0.6633452338492847,0.01780192298565947,"{""model__max_depth"": 20, ""model__min_samples_leaf"": 1, ""model__n_estimators"": 200}",0.6950001318957391,-0.03165489804645438
+sem_financeiros,B_ingresso_mais_1o_semestre,SVM,0.6579751808550007,0.009488682068120407,"{""model__C"": 3.0, ""model__gamma"": ""scale""}",0.6850546928759388,-0.027079512020938057
+svm_grade_maior,B_ingresso_mais_1o_semestre,SVM,0.6850546928759388,0.01968457074517309,"{""model__C"": 3.0, ""model__gamma"": ""scale""}",0.6850546928759388,0.0

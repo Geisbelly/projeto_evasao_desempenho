@@ -8,7 +8,7 @@
 
 ## Resumo
 
-Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal, e o conjunto de teste foi usado uma única vez, no modelo final. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e em todas as partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. A classe mais difícil foi *Enrolled* (F1 de 0,46). Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
+Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal, e o conjunto de teste foi usado uma única vez, no modelo final. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e em todas as partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. A classe mais difícil foi *Enrolled* (F1 de 0,46). Uma análise de sensibilidade, feita só com validação cruzada, mostrou que retirar os atributos financeiros de registro incerto reduz o macro-F1 em 0,02 a 0,05, mas mantém o ganho do primeiro semestre. Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
 
 **Palavras-chave:** evasão acadêmica; ensino superior; desempenho acadêmico; Machine Learning; classificação.
 
@@ -91,7 +91,7 @@ Essas fontes servem apenas para contextualização e não foram usadas no treina
 
 Estudo quantitativo de classificação supervisionada multiclasse, com alvo `Dropout`, `Enrolled` ou `Graduate`. As etapas foram: exploração, preparação, definição dos cenários, divisão treino/teste, busca de hiperparâmetros com validação cruzada, escolha do modelo final, avaliação única no teste e interpretação.
 
-O trabalho está em `notebooks/01_analise_e_modelagem.ipynb`. As funções de preparação e de modelagem ficam em `src/run_experiments.py`, que o notebook importa, então os dois produzem os mesmos números. As tabelas geradas ficam em `results/`.
+O trabalho está em `notebooks/01_analise_e_modelagem.ipynb` (exploração, modelagem e teste final) e `notebooks/02_analise_sensibilidade.ipynb` (verificações feitas depois do teste, só com validação cruzada). As funções de preparação e de modelagem ficam em `src/run_experiments.py`, que o notebook importa, então os dois produzem os mesmos números. As tabelas geradas ficam em `results/`.
 
 ### 4.2 Análise exploratória
 
@@ -197,7 +197,7 @@ Todos os quatro modelos passaram por busca em grade com validação cruzada de 5
 - A **Árvore de Decisão** foi a que mais ganhou com o ajuste. Sem restrição, ela decorava o treino. Com `min_samples_leaf=30`, que exige ao menos 30 estudantes por folha, passou de 0,570 para 0,628 no cenário B.
 - A **Regressão Logística e o SVM** ganharam principalmente com o one-hot dos códigos: +0,05 no cenário A, onde estão os atributos codificados.
 - A **Random Forest** quase não mudou, porque árvores conseguem separar códigos mesmo tratados como número.
-- Para o SVM, a busca escolheu `C=3`, o maior valor da grade. Uma grade maior poderia melhorar um pouco o resultado, mas o ganho esperado é menor que o desvio entre partições.
+- Para o SVM, a busca escolheu `C=3`, o maior valor da grade. Para conferir se a grade estava limitando o modelo, repetimos a busca com `C` de 1 a 100 e quatro valores de `gamma` (20 configurações). O melhor continuou sendo `C=3` e `gamma=scale` (0,685), agora no meio da grade (seção 5.7).
 
 ### 5.4 Contribuição do primeiro semestre
 
@@ -250,6 +250,26 @@ O resultado no teste (0,670) ficou 0,025 abaixo da validação cruzada (0,695). 
 - **Falsos alarmes de evasão:** 55 estudantes (36 *Enrolled* e 19 *Graduate*) foram previstos como *Dropout*. A precisão de 0,776 significa que pouco mais de 1 em cada 5 alertas de evasão seria para alguém que não evadiu.
 - ***Enrolled* é a classe mais difícil:** só 77 dos 159 acertos (recall de 0,484), com erros divididos entre as outras duas classes. Faz sentido, porque "ainda matriculado" não é um desfecho final: parte desses estudantes vai concluir e parte vai evadir depois do período observado.
 
+### 5.7 Análise de sensibilidade (só validação cruzada)
+
+Depois do teste final, verificamos duas dúvidas sem usar o teste de novo (`notebooks/02_analise_sensibilidade.ipynb`, `results/sensibilidade_cv.csv`). Usamos o mesmo treino e as mesmas partições, então a comparação é direta.
+
+**Sem `Tuition fees up to date` e `Debtor`:**
+
+| Modelo | A com | A sem | B com | B sem | Ganho B − A sem financeiros |
+|---|---|---|---|---|---|
+| Regressão Logística | 0,573 | 0,538 | 0,684 | 0,655 | +0,118 |
+| Árvore de Decisão | 0,522 | 0,487 | 0,628 | 0,609 | +0,123 |
+| Random Forest | 0,593 | 0,552 | 0,695 | 0,663 | +0,112 |
+| SVM | 0,582 | 0,537 | 0,685 | 0,658 | +0,121 |
+
+- Sem os dois atributos, o macro-F1 cai de 0,02 a 0,05, mais no cenário A do que no B.
+- O ganho do 1º semestre se mantém e até aumenta um pouco (+0,11 a +0,12). A conclusão principal não depende desses atributos.
+- Se eles forem mesmo informação posterior ao 1º semestre, a estimativa do teste (0,670) está otimista em cerca de 0,03, e o valor honesto ficaria perto de 0,64.
+- O modelo final **não** foi trocado. Escolher de novo depois de ver o teste seria usá-lo duas vezes.
+
+**SVM com grade maior:** com 20 configurações (`C` ∈ {1, 3, 10, 30, 100} × `gamma` ∈ {scale; 0,003; 0,01; 0,03}), o melhor resultado continuou em `C=3`, `gamma=scale`, com macro-F1 de 0,685. A grade original não estava limitando o SVM.
+
 ## 6. Discussão
 
 O desempenho no primeiro semestre tem associação forte com a situação acadêmica posterior. Estudantes que evadem aprovam em média menos da metade das disciplinas dos que concluem. Incluir esses indicadores aumentou o macro-F1 em cerca de 0,10 em todos os modelos testados, de forma estável. A resposta à pergunta de pesquisa é, portanto, que o primeiro semestre acrescenta capacidade preditiva relevante e consistente em relação ao que se sabe no ingresso.
@@ -266,13 +286,13 @@ Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evad
 
 **Origem dos dados:** a base corresponde a uma única instituição de Portugal. Os resultados não representam necessariamente a realidade de outras instituições ou países.
 
-**Momento das variáveis:** a documentação não informa quando `Tuition fees up to date` e `Debtor` foram registrados. Se forem posteriores ao primeiro semestre, o desempenho estimado está otimista. Uma versão futura deveria testar os cenários sem esses dois atributos.
+**Momento das variáveis:** a documentação não informa quando `Tuition fees up to date` e `Debtor` foram registrados. A análise de sensibilidade (seção 5.7) mostra que, sem eles, o macro-F1 cai cerca de 0,03 e o ganho do primeiro semestre se mantém. Se forem posteriores ao primeiro semestre, o resultado do teste está otimista nessa medida.
 
 **Classe *Enrolled*:** representa estudantes sem desfecho final no momento da coleta, o que torna essa classe ambígua por natureza e limita o desempenho possível.
 
 **Natureza observacional dos dados:** os padrões encontrados não demonstram que uma variável cause a evasão. Outros fatores não registrados na base podem influenciar a trajetória acadêmica.
 
-**Busca de hiperparâmetros limitada:** as grades foram pequenas, e no SVM o melhor `C` ficou no limite da grade.
+**Busca de hiperparâmetros:** as grades foram pequenas. No SVM, ampliar a grade não mudou o resultado (seção 5.7), mas outros modelos, como o boosting, não foram explorados.
 
 **Generalização:** o desempenho medido na base utilizada não garante resultados equivalentes em novos contextos. Uma aplicação prática exigiria validação adicional com dados representativos da população de interesse.
 
@@ -284,7 +304,7 @@ Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evad
 
 Os indicadores de desempenho do primeiro semestre acrescentam capacidade preditiva relevante à previsão da situação acadêmica. O macro-F1 subiu de 0,59 (só ingresso) para cerca de 0,70 (ingresso + 1º semestre) na validação cruzada, de forma consistente nos quatro modelos e em todas as partições. O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 no teste, avaliado uma única vez, e identificou 67% dos estudantes que evadiram. A Regressão Logística ficou muito próxima, o que a torna uma alternativa interpretável. A classe *Enrolled* foi a mais difícil (F1 de 0,46), por representar uma situação ainda sem desfecho.
 
-As principais limitações são a origem em uma única instituição, a incerteza sobre o momento de registro de atributos financeiros e a natureza observacional dos dados. Como continuidade, sugere-se testar os cenários sem os atributos financeiros, avaliar com dados de outras instituições e estudar o limiar de decisão para equilibrar evadidos não encontrados e alertas falsos.
+As principais limitações são a origem em uma única instituição, a incerteza sobre o momento de registro de atributos financeiros (que, se retirados, custam cerca de 0,03 de macro-F1 sem mudar a conclusão) e a natureza observacional dos dados. Como continuidade, sugere-se avaliar com dados de outras instituições e estudar o limiar de decisão para equilibrar evadidos não encontrados e alertas falsos.
 
 ## Referências
 
