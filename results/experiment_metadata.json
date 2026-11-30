@@ -8,6 +8,7 @@
     "Enrolled": 794
   },
   "scenario_A_features": [
+    "Marital Status",
     "Application mode",
     "Application order",
     "Course",
@@ -48,6 +49,20 @@
     "Curricular units 2nd sem (grade)",
     "Curricular units 2nd sem (without evaluations)"
   ],
+  "nominal_one_hot": [
+    "Marital Status",
+    "Application mode",
+    "Course",
+    "Previous qualification",
+    "Nacionality",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation"
+  ],
+  "grade_zero_as_missing": "Curricular units 1st sem (grade)",
+  "n_train": 3539,
+  "n_test": 885,
   "random_state": 42,
   "test_size": 0.2,
   "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",

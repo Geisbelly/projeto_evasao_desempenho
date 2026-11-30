@@ -28,9 +28,14 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
 ├── notebooks/
 │   └── 01_analise_e_modelagem.ipynb
 ├── src/
-│   └── run_experiments.py
+│   └── run_experiments.py      # preparação, modelos e avaliação (o notebook importa daqui)
 └── results/
-    └── README.md
+    ├── cv_comparison.csv       # validação cruzada: 4 modelos × 2 cenários
+    ├── cv_fold_scores.csv      # macro-F1 de cada partição
+    ├── cv_ganho_cenario_B.csv  # ganho do cenário B sobre o A, por modelo
+    ├── final_test.json         # avaliação única no teste (modelo final)
+    ├── experiment_metadata.json
+    └── versao_1/               # primeira execução (26/10), mantida para comparação
 ```
 
 ## Como executar
@@ -44,7 +49,7 @@ pip install -r requirements.txt
 python src/run_experiments.py
 ```
 
-O primeiro acesso requer conexão à internet para obter a base pelo pacote `ucimlrepo`. Os resultados são gravados em `results/`. O script não inventa resultados: as métricas só são produzidas após a execução.
+O primeiro acesso requer conexão à internet para obter a base pelo pacote `ucimlrepo`. Os resultados são gravados em `results/`. A execução completa leva cerca de 1 minuto.
 
 Para executar o notebook:
 ```bash
@@ -53,21 +58,21 @@ jupyter notebook
 Abra `notebooks/01_analise_e_modelagem.ipynb` e execute as células em ordem.
 
 ## Desenho metodológico
-- O alvo original é multiclasse: evasão, matrícula ativa e conclusão.
-- A avaliação principal usa divisão estratificada treino/teste.
-- A validação cruzada e a busca de hiperparâmetros ocorrem somente no conjunto de treino.
-- O conjunto de teste é reservado para a avaliação final.
-- Os pipelines ajustam imputação, codificação e escala dentro de cada partição da validação cruzada, reduzindo vazamento de dados.
-- São comparados dois cenários temporais: (A) variáveis de ingresso; (B) variáveis de ingresso + indicadores do primeiro semestre.
-- Variáveis do segundo semestre são excluídas dos experimentos preditivos para que a previsão não dependa de informações posteriores ao momento proposto.
+- Alvo multiclasse: `Dropout` (evadiu), `Enrolled` (matriculado) e `Graduate` (concluiu).
+- Dois cenários: (A) só ingresso, 24 atributos; (B) ingresso + 1º semestre, 30 atributos. O 2º semestre fica fora dos dois, para a previsão ser feita cedo.
+- Preparação dentro de `Pipeline`: one-hot nos 9 atributos codificados (curso, profissão dos pais etc.), padronização dos numéricos, nota 0 do 1º semestre tratada como "sem nota".
+- Quatro modelos, todos com busca de hiperparâmetros: Regressão Logística (linear), Árvore de Decisão, Random Forest (conjunto) e SVM (livre).
+- Uma divisão estratificada treino/teste (80/20), a mesma para os dois cenários. Toda a comparação usa validação cruzada estratificada de 5 partições, só no treino.
+- **O teste é usado uma vez**, no modelo de maior macro-F1 na validação cruzada.
+
+## Resultados principais
+| | Macro-F1 |
+|---|---|
+| Melhor modelo só com ingresso (validação cruzada) | 0,593 |
+| Melhor modelo com 1º semestre (validação cruzada) | 0,695 |
+| **Modelo final no teste** (Random Forest, cenário B) | **0,670** |
+
+O 1º semestre acrescenta cerca de +0,10 de macro-F1 em todos os modelos. No teste, o modelo final encontrou 67% dos estudantes que evadiram. A análise completa está em [`RELATORIO.md`](RELATORIO.md), e o processo, em [`DIARIO.md`](DIARIO.md).
 
 ## Limitações
-A base é de uma instituição de Portugal e não representa automaticamente estudantes de todas as instituições ou do Brasil. Associações não demonstram causalidade. O uso de atributos sensíveis ou socioeconômicos exige cuidado e não se deve usar a previsão como rótulo definitivo de um estudante.
-
-## Entrega acadêmica
-Antes de enviar, o grupo deve:
-1. Confirmar que a base não foi usada em aula nem escolhida por outro grupo.
-2. Executar o código e inserir resultados reais no relatório.
-3. Registrar no `DIARIO.md` as sessões de trabalho reais, incluindo falhas e decisões.
-4. Adicionar os nomes dos integrantes, turma, data e a referência bibliográfica.
-5. Revisar o trabalho e a apresentação de 10 minutos.
+A base é de uma instituição de Portugal e não representa automaticamente estudantes de todas as instituições ou do Brasil. Associações não demonstram causalidade. O uso de atributos sensíveis ou socioeconômicos exige cuidado, e a previsão não deve ser usada como rótulo definitivo de um estudante.

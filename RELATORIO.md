@@ -1,18 +1,16 @@
 # Predição da evasão no ensino superior: relação com desempenho acadêmico e modelos de Machine Learning
 
 **Disciplina:** Projeto Prático — Machine Learning  
-**Turma:** 16938 — confirmar identificação da turma  
+**Turma:** 16938  
 **Período letivo:** 2026/2  
 **Integrantes:** Geisbelly, Maria Antonia e Kevin  
-**Data:** 26-10-2026
+**Data:** 30-11-2026
 
 ## Resumo
 
-Este trabalho investiga a relação entre o desempenho acadêmico no primeiro semestre e a situação acadêmica dos estudantes do ensino superior, buscando avaliar se indicadores de desempenho acrescentam capacidade preditiva à identificação de estudantes que evadem, permanecem matriculados ou concluem seus cursos. Para isso, será utilizada a base *Predict Students' Dropout and Academic Success*, disponibilizada pelo UCI Machine Learning Repository. A metodologia contempla análise exploratória, preparação dos dados, comparação entre dois cenários de previsão e treinamento de quatro modelos de classificação: Regressão Logística, Árvore de Decisão, Random Forest e Support Vector Machine (SVM). A avaliação será realizada por validação cruzada no conjunto de treinamento e por uma avaliação final em conjunto de teste reservado, utilizando métricas adequadas à classificação multiclasse, com destaque para macro-F1 e recall da classe de evasão. Os resultados permitirão discutir a contribuição dos indicadores acadêmicos, as limitações dos modelos e os cuidados necessários para a utilização responsável de previsões no contexto educacional.
+Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal, e o conjunto de teste foi usado uma única vez, no modelo final. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e em todas as partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. A classe mais difícil foi *Enrolled* (F1 de 0,46). Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
 
 **Palavras-chave:** evasão acadêmica; ensino superior; desempenho acadêmico; Machine Learning; classificação.
-
-> **Nota de atualização:** o resumo deverá ser revisado após a execução dos experimentos, incorporando os resultados reais e as principais conclusões obtidas.
 
 ## 1. Introdução
 
@@ -22,7 +20,7 @@ Nesse contexto, técnicas de Machine Learning podem ser utilizadas para identifi
 
 O desempenho acadêmico inicial é uma dimensão relevante para investigação, pois pode estar associado à adaptação à vida universitária, à progressão curricular e à situação acadêmica posterior. Ainda assim, essa relação deve ser analisada considerando outros fatores disponíveis nos dados e reconhecendo que o desempenho, isoladamente, não explica todos os motivos que levam um estudante a interromper seus estudos.
 
-Diante disso, este trabalho propõe investigar a relação entre indicadores acadêmicos do primeiro semestre e a situação acadêmica dos estudantes, comparando modelos de classificação e avaliando se a inclusão dessas informações melhora o desempenho preditivo em relação a um cenário baseado em características disponíveis no ingresso.
+Diante disso, este trabalho investiga a relação entre indicadores acadêmicos do primeiro semestre e a situação acadêmica dos estudantes, comparando modelos de classificação e avaliando se a inclusão dessas informações melhora o desempenho preditivo em relação a um cenário baseado em características disponíveis no ingresso.
 
 ## 2. Problema de pesquisa e objetivos
 
@@ -45,7 +43,7 @@ Desenvolver e comparar modelos de classificação para analisar a situação aca
 - Investigar diferenças descritivas nos indicadores de desempenho do primeiro semestre entre estudantes que evadiram, permaneceram matriculados ou concluíram o curso.
 - Comparar um cenário de previsão baseado em informações disponíveis no ingresso com outro que também utiliza indicadores acadêmicos do primeiro semestre.
 - Treinar e comparar quatro modelos de classificação.
-- Ajustar os hiperparâmetros de pelo menos dois modelos.
+- Ajustar os hiperparâmetros dos modelos.
 - Avaliar os modelos por meio de validação cruzada e de um conjunto de teste reservado.
 - Discutir os resultados, as limitações metodológicas e os riscos associados ao uso de previsões no contexto educacional.
 
@@ -53,25 +51,23 @@ Desenvolver e comparar modelos de classificação para analisar a situação aca
 
 ### 3.1 Fonte principal
 
-Será utilizada como fonte principal a base *Predict Students' Dropout and Academic Success*, disponibilizada pelo UCI Machine Learning Repository.
+Foi utilizada a base *Predict Students' Dropout and Academic Success*, do UCI Machine Learning Repository (ID 697), obtida pelo pacote `ucimlrepo`.
 
-A documentação da base informa **4.424 instâncias e 36 atributos preditores**, além da variável-alvo que representa a situação acadêmica do estudante. As categorias disponíveis são:
+A base contém **4.424 estudantes e 36 atributos preditores**, todos numéricos, além da variável-alvo com três categorias:
 
-- **Dropout:** estudante classificado como evadido.
-- **Enrolled:** estudante que permanece matriculado.
-- **Graduate:** estudante que concluiu o curso.
+| Classe | Estudantes | Proporção |
+|---|---|---|
+| Graduate (concluiu) | 2.209 | 49,9% |
+| Dropout (evadiu) | 1.421 | 32,1% |
+| Enrolled (continua matriculado) | 794 | 17,9% |
 
-A base reúne informações relacionadas ao contexto acadêmico e a características dos estudantes. Sua documentação deverá ser consultada para identificar o significado de cada atributo, o momento em que a informação é observada e sua adequação aos cenários de previsão definidos neste trabalho.
+Os atributos se dividem em: características do ingresso e socioeconômicas (curso, modo e ordem de candidatura, qualificação anterior, nota de admissão, idade, estado civil, nacionalidade, qualificação e profissão dos pais, bolsa, dívida, mensalidade em dia), indicadores macroeconômicos (desemprego, inflação, PIB) e desempenho curricular no 1º e no 2º semestre (disciplinas creditadas, inscritas, avaliadas, aprovadas, nota média e sem avaliação).
 
 **Fonte oficial:** [UCI Machine Learning Repository — Predict Students' Dropout and Academic Success](https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success).
 
 ### 3.2 Justificativa da escolha
 
-A base foi selecionada por apresentar características compatíveis com o problema de pesquisa: informações de estudantes do ensino superior, uma variável-alvo com três categorias e volume de registros superior ao mínimo de 1.000 linhas exigido pela atividade.
-
-Além disso, a presença de informações acadêmicas permite investigar a contribuição dos indicadores de desempenho para a classificação da situação dos estudantes.
-
-Antes da análise definitiva, será necessário confirmar que a base atende aos demais requisitos da disciplina, incluindo a não utilização anterior em aula e a ausência de conflito com a escolha de outro grupo.
+A base atende aos requisitos da atividade: tem mais de 1.000 linhas (4.424) e mais de 6 atributos (36). Ela também tem relação direta com o problema de pesquisa, porque traz informações de estudantes do ensino superior, uma variável-alvo com três categorias e indicadores acadêmicos separados por semestre. Essa separação é o que permite comparar o que se sabe no ingresso com o que se sabe depois do primeiro semestre.
 
 ### 3.3 Limitações da fonte
 
@@ -81,265 +77,219 @@ Os resultados não devem ser generalizados automaticamente para instituições b
 
 ### 3.4 Fontes complementares para contextualização
 
-Como apoio à fundamentação do problema, poderão ser consultadas fontes institucionais brasileiras, especialmente:
+Como apoio à fundamentação do problema, foram identificadas fontes institucionais brasileiras:
 
 - **INEP — Indicadores de Fluxo da Educação Superior:** informações relacionadas à trajetória dos estudantes no ensino superior.
 - **INEP — Censo da Educação Superior:** dados sobre instituições, cursos, matrículas e outras dimensões do ensino superior brasileiro.
 - **Plataforma Nilo Peçanha:** indicadores relacionados à Rede Federal de Educação Profissional, Científica e Tecnológica.
 
-Essas fontes serão utilizadas inicialmente para contextualização e fundamentação, e não como parte do treinamento dos modelos. Uma eventual integração com a base principal dependerá da compatibilidade entre as variáveis, as populações observadas, os períodos e as unidades de análise.
+Essas fontes servem apenas para contextualização e não foram usadas no treinamento, porque as variáveis, as populações e as unidades de análise não são compatíveis com a base principal.
 
 ## 4. Metodologia
 
 ### 4.1 Abordagem geral
 
-O trabalho será desenvolvido como um estudo quantitativo e experimental de classificação supervisionada. A variável-alvo será a situação acadêmica, composta pelas classes `Dropout`, `Enrolled` e `Graduate`.
+Estudo quantitativo de classificação supervisionada multiclasse, com alvo `Dropout`, `Enrolled` ou `Graduate`. As etapas foram: exploração, preparação, definição dos cenários, divisão treino/teste, busca de hiperparâmetros com validação cruzada, escolha do modelo final, avaliação única no teste e interpretação.
 
-O desenvolvimento será organizado nas seguintes etapas:
-
-1. Exploração e compreensão dos dados.
-2. Preparação e transformação das variáveis.
-3. Definição dos cenários de previsão.
-4. Divisão dos dados em conjuntos de treinamento e teste.
-5. Treinamento e ajuste dos modelos.
-6. Avaliação comparativa.
-7. Interpretação dos resultados e discussão das limitações.
-
-As etapas serão documentadas no notebook e nos arquivos do repositório, de modo a favorecer a reprodutibilidade dos experimentos.
+O trabalho está em `notebooks/01_analise_e_modelagem.ipynb`. As funções de preparação e de modelagem ficam em `src/run_experiments.py`, que o notebook importa, então os dois produzem os mesmos números. As tabelas geradas ficam em `results/`.
 
 ### 4.2 Análise exploratória
 
-A análise exploratória terá como objetivo compreender a estrutura dos dados e identificar características relevantes para a modelagem.
-
-Serão investigados:
-
-- Número de linhas e colunas.
-- Nomes, tipos e significados das variáveis.
-- Existência de valores ausentes e registros duplicados.
-- Distribuição das três categorias da variável-alvo.
-- Estatísticas descritivas dos atributos numéricos.
-- Distribuição dos indicadores acadêmicos do primeiro semestre por categoria.
-- Relações descritivas entre notas, aprovações, unidades curriculares e situação acadêmica, conforme as variáveis efetivamente disponíveis.
-
-Os resultados serão apresentados por meio de tabelas e gráficos apropriados.
-
-As diferenças observadas entre as classes serão interpretadas como associações descritivas. Não serão utilizadas, isoladamente, como evidência de relações causais.
+A exploração verificou tipos, ausentes, duplicatas, distribuição do alvo e diferenças descritivas entre as classes. Os principais achados estão na seção 5.1 e orientaram as decisões de preparação.
 
 ### 4.3 Definição dos cenários de previsão
 
-Para investigar a contribuição do desempenho acadêmico, serão comparados dois cenários.
+**Cenário A — ingresso (24 atributos):** características conhecidas na matrícula, mais os três indicadores macroeconômicos.
 
-**Cenário A — Informações disponíveis no ingresso**
+**Cenário B — ingresso + primeiro semestre (30 atributos):** os 24 do cenário A mais os 6 indicadores curriculares do 1º semestre.
 
-Utilizará atributos documentados como disponíveis no momento do ingresso ou antes do período de desempenho que se pretende avaliar. A seleção será feita após a inspeção do dicionário oficial da base.
+**Controle de vazamento:** os 6 atributos do **2º semestre foram excluídos dos dois cenários**. O objetivo é prever cedo o bastante para que um eventual apoio ao estudante ainda faça diferença. Com o 2º semestre, a previsão chegaria tarde e ficaria artificialmente fácil.
 
-**Cenário B — Informações do ingresso e desempenho do primeiro semestre**
-
-Utilizará os atributos do cenário A acrescidos de indicadores acadêmicos observados durante o primeiro semestre, desde que sua disponibilidade e seu significado sejam confirmados na documentação.
-
-A comparação permitirá avaliar se a inclusão desses indicadores melhora o desempenho preditivo para a classificação da situação acadêmica.
-
-Os cenários representam momentos distintos de previsão. O cenário B poderá ter maior capacidade preditiva por utilizar informações adicionais, mas essas informações somente estarão disponíveis depois que o estudante tiver concluído o período correspondente.
-
-**Controle de vazamento de dados:** os atributos serão selecionados considerando o momento em que a previsão seria realizada. Informações posteriores ao período definido para cada cenário não deverão ser utilizadas. A seleção das variáveis também deverá considerar se algum atributo contém diretamente a situação final do estudante ou informações que revelem indevidamente o resultado que se deseja prever.
+Há um atributo de risco que foi mantido: **`Tuition fees up to date`** (mensalidade em dia). A documentação não informa em que momento ele foi registrado. Se foi registrado no fim do curso, carrega informação do futuro. Ele foi mantido por ser plausível como informação de matrícula, e essa incerteza está registrada nas limitações.
 
 ### 4.4 Preparação dos dados
 
-A preparação será definida após a análise exploratória, considerando os tipos e as características dos atributos.
+| Decisão | Justificativa |
+|---|---|
+| Nenhuma imputação de ausentes reais | A base não tem valores ausentes (verificado). |
+| Nota 0 do 1º semestre tratada como ausente, preenchida com a mediana do treino e acompanhada de uma coluna indicadora "sem nota" | Os 718 estudantes com nota 0 não têm nenhuma disciplina aprovada, e quase não existem notas entre 0 e 10 (apenas 1 caso). O zero significa "sem nota", não uma nota baixa na escala 0–20. Mantido como número, ele distorceria os modelos lineares. |
+| 9 atributos codificados (estado civil, modo de candidatura, curso, qualificação anterior, nacionalidade, qualificação e profissão dos pais) convertidos com **one-hot** | São códigos sem ordem nem distância (o curso 9500 não é "maior" que o 9147). Tratados como número, induziriam relações falsas na Regressão Logística e no SVM. |
+| Categorias com menos de 10 estudantes no treino agrupadas como "infrequente" | 97,5% dos estudantes têm a mesma nacionalidade, e vários códigos de profissão têm poucos casos. O agrupamento evita colunas quase vazias. |
+| Padronização (média 0, desvio 1) dos atributos numéricos | A Regressão Logística e o SVM são sensíveis à escala. As árvores não são afetadas. |
+| `class_weight="balanced"` em todos os modelos | Compensa o desbalanceamento das classes, para que *Enrolled* (18%) não seja ignorada. |
+| Toda a preparação dentro de `Pipeline` + `ColumnTransformer` | Medianas, médias, desvios e categorias são calculados só com a parte de treino de cada partição, sem vazamento para a validação nem para o teste. |
 
-Quando necessário, serão aplicadas as seguintes transformações:
+### 4.5 Modelos e busca de hiperparâmetros
 
-- Tratamento de valores ausentes, conforme sua ocorrência e natureza.
-- Codificação de variáveis categóricas.
-- Padronização de variáveis numéricas para modelos sensíveis à escala.
-- Separação entre atributos preditores e variável-alvo.
-- Verificação da compatibilidade dos dados com os modelos selecionados.
+Foram avaliados quatro modelos, **todos com busca de hiperparâmetros** (`GridSearchCV`, critério macro-F1):
 
-Será utilizada a estrutura `Pipeline` e `ColumnTransformer` do scikit-learn para organizar as transformações. Dessa forma, as etapas de preparação serão ajustadas exclusivamente com os dados de treinamento de cada partição, reduzindo o risco de vazamento durante a validação cruzada.
-
-A padronização será aplicada quando apropriada, especialmente para a Regressão Logística e o SVM. Modelos baseados em árvores não dependem da padronização da mesma maneira, de modo que o processamento será definido conforme as características de cada algoritmo.
-
-Não será presumida a existência de valores ausentes antes da inspeção da base.
-
-### 4.5 Modelos de Machine Learning
-
-Serão avaliados quatro modelos de classificação.
-
-**1. Regressão Logística**
-
-Será utilizada como modelo linear de referência. Apesar do nome, pode ser empregada em problemas de classificação multiclasse. Seus resultados servirão como base de comparação para os demais algoritmos.
-
-**2. Árvore de Decisão**
-
-Será utilizada para identificar regras de divisão dos dados e permitir uma interpretação relativamente direta dos padrões aprendidos. Será necessário controlar sua complexidade para reduzir o risco de sobreajuste.
-
-**3. Random Forest**
-
-Será utilizado como método de ensemble, combinando múltiplas árvores de decisão. A proposta é avaliar se essa combinação melhora o desempenho em relação a um modelo baseado em uma única árvore.
-
-**4. Support Vector Machine (SVM)**
-
-Será utilizado como modelo adicional para comparação. Como seu desempenho pode depender da escala dos atributos e da escolha dos hiperparâmetros, o processamento e os ajustes serão realizados de forma compatível com o algoritmo.
+| Modelo | Papel exigido | Grade de busca | Configurações |
+|---|---|---|---|
+| Regressão Logística | linear | `C` ∈ {0,01; 0,1; 1; 10} | 4 |
+| Árvore de Decisão | árvore | `max_depth` ∈ {3, 5, 8, sem limite} × `min_samples_leaf` ∈ {1, 10, 30} | 12 |
+| Random Forest | conjunto | `n_estimators` ∈ {200, 400} × `max_depth` ∈ {sem limite, 10, 20} × `min_samples_leaf` ∈ {1, 3} | 12 |
+| SVM (kernel RBF) | escolha livre | `C` ∈ {0,3; 1; 3} × `gamma` ∈ {scale; 0,01} | 6 |
 
 ### 4.6 Divisão dos dados e validação
 
-Os dados serão divididos em conjuntos de treinamento e teste, utilizando divisão estratificada para preservar, tanto quanto possível, a proporção das classes em cada conjunto.
+- **Divisão única** treino/teste estratificada, 80/20 (3.539 / 885 estudantes), `random_state=42`. É a mesma divisão para os dois cenários, então os estudantes do teste são os mesmos.
+- **Validação cruzada** estratificada em 5 partições, embaralhadas com semente fixa, só no treino. As partições são as mesmas para todos os modelos e cenários, o que permite comparar A e B partição a partição.
+- **Escolha do modelo final:** maior macro-F1 médio na validação cruzada, decidido antes de olhar o teste.
+- **Teste usado uma vez,** só no modelo final, após o reajuste com todo o treino.
 
-O conjunto de teste permanecerá reservado até a etapa final de avaliação. A escolha dos modelos e o ajuste dos hiperparâmetros serão realizados exclusivamente com os dados de treinamento.
-
-Será utilizada validação cruzada estratificada para comparar os modelos e estimar a variabilidade do desempenho entre as partições.
-
-A busca de hiperparâmetros será aplicada a pelo menos dois modelos, com os espaços de busca e os critérios de seleção documentados no notebook.
-
-A semente aleatória será fixada para favorecer a reprodutibilidade. A configuração exata da divisão e da validação será registrada nos experimentos.
+**Mudança em relação à primeira versão.** Na primeira execução (26/10, resultados guardados em `results/versao_1/`), os 8 modelos (4 modelos × 2 cenários) foram avaliados no teste, e só dois tinham busca de hiperparâmetros. Isso usava o teste 8 vezes. Se a escolha fosse feita olhando esses números, o teste deixaria de ser uma estimativa honesta. Na versão atual, toda comparação usa só a validação cruzada, e o teste aparece uma vez. A comparação entre versões está na seção 5.3.
 
 ### 4.7 Métricas de avaliação
 
-A avaliação contemplará métricas adequadas à classificação multiclasse:
-
-- **Macro-F1:** média do F1-score calculado separadamente para cada classe, atribuindo o mesmo peso a todas elas.
-- **Precisão por classe:** proporção de previsões positivas de uma classe que estão corretas.
-- **Recall por classe:** proporção de exemplos reais de uma classe que foram identificados corretamente.
-- **Acurácia balanceada:** média do recall entre as classes.
-- **Matriz de confusão:** apresenta as classificações corretas e os erros cometidos entre as categorias.
-- **ROC-AUC multiclasse:** poderá ser apresentada se sua utilização for adequada à configuração dos modelos e à forma de obtenção das probabilidades ou dos escores.
-
-O **macro-F1 será adotado como métrica principal de comparação**, pois atribui a mesma importância a cada classe, independentemente de sua frequência. O recall da classe `Dropout` também será destacado, considerando o interesse específico em identificar estudantes classificados como evadidos.
-
-As métricas de validação cruzada e de teste serão apresentadas separadamente. O desempenho final no teste não será utilizado para ajustar repetidamente os modelos.
-
-### 4.8 Registro e reprodutibilidade
-
-O desenvolvimento será organizado em um repositório GitHub contendo:
-
-- `README.md`: descrição do projeto, objetivo, fonte de dados, requisitos e instruções de execução.
-- `RELATORIO.md`: documentação do problema, metodologia, resultados e conclusões.
-- `DIARIO.md`: registro das sessões reais de trabalho, decisões e dificuldades.
-- `notebooks/`: notebooks de exploração, modelagem e avaliação.
-- `requirements.txt`: dependências necessárias à execução.
-- `src/`: scripts auxiliares, quando utilizados.
-- `results/`: resultados produzidos pelos experimentos, conforme a organização definida pelo grupo.
-
-Os resultados e as decisões metodológicas serão registrados para permitir a verificação do processo e a reprodução dos experimentos.
+- **Macro-F1 (métrica principal):** média do F1 das três classes, todas com o mesmo peso. Foi escolhida porque as classes são desbalanceadas, e a acurácia poderia ficar alta acertando só *Graduate*.
+- **Recall de `Dropout`:** proporção dos evadidos que o modelo encontra. É a classe de maior interesse para uma ação de apoio.
+- **Precisão e recall por classe, acurácia, acurácia balanceada e matriz de confusão** no teste.
 
 ## 5. Resultados e análise
 
-**Esta seção deverá ser preenchida após a execução dos experimentos. Os campos abaixo não representam resultados já obtidos.**
-
 ### 5.1 Resultados da análise exploratória
 
-Após a execução do notebook, serão apresentados:
+- 4.424 estudantes, 36 atributos numéricos, **sem valores ausentes e sem linhas duplicadas**.
+- Classes desbalanceadas: 49,9% Graduate, 32,1% Dropout e 17,9% Enrolled.
+- **Nota zero:** 718 estudantes têm nota 0 no 1º semestre, e nenhum deles tem disciplina aprovada. Desses, 570 (79%) evadiram. Entre os 3.706 com nota maior que zero, só 23% evadiram.
+- **Médias por classe:**
 
-- Número de registros e atributos efetivamente encontrados.
-- Distribuição das classes `Dropout`, `Enrolled` e `Graduate`.
-- Quantidade de valores ausentes e duplicados.
-- Estatísticas descritivas dos indicadores acadêmicos selecionados.
-- Comparações descritivas entre os indicadores do primeiro semestre e as categorias da variável-alvo.
+| Indicador | Dropout | Enrolled | Graduate |
+|---|---|---|---|
+| Disciplinas aprovadas no 1º sem. | 2,55 | 4,32 | 6,23 |
+| Nota média no 1º sem. (com zeros) | 7,26 | 11,13 | 12,64 |
+| Mensalidade em dia (proporção) | 0,68 | 0,95 | 0,99 |
+| Devedor (proporção) | 0,22 | 0,11 | 0,05 |
+| Bolsista (proporção) | 0,09 | 0,16 | 0,38 |
+| Idade no ingresso (anos) | 26,1 | 22,4 | 21,8 |
+| Nota de admissão | 125,0 | 125,5 | 128,8 |
 
-**Resultados obtidos:** [preencher com tabelas, gráficos e observações reais].
+- O desempenho no 1º semestre separa bem as classes. A nota de admissão quase não separa (125 contra 129).
+- A idade é assimétrica (mediana de 20 anos, máximo de 70), e quem evade entra mais velho.
+- *Enrolled* fica entre as outras duas classes em quase todos os indicadores, o que já indicava que seria a mais difícil de prever.
 
-### 5.2 Comparação dos modelos
+### 5.2 Comparação dos modelos (validação cruzada, só treino)
 
-Os modelos serão comparados nos dois cenários de previsão. A tabela deverá apresentar os resultados da validação cruzada e da avaliação final, sem misturar as métricas de cada etapa.
+| Cenário | Modelo | Macro-F1 (média ± desvio, 5 partições) | Melhores hiperparâmetros |
+|---|---|---|---|
+| B — ingresso + 1º sem. | **Random Forest** | **0,695 ± 0,015** | `n_estimators=400`, `max_depth=20`, `min_samples_leaf=1` |
+| B — ingresso + 1º sem. | SVM | 0,685 ± 0,020 | `C=3`, `gamma=scale` |
+| B — ingresso + 1º sem. | Regressão Logística | 0,684 ± 0,020 | `C=0,1` |
+| B — ingresso + 1º sem. | Árvore de Decisão | 0,628 ± 0,009 | `max_depth=8`, `min_samples_leaf=30` |
+| A — ingresso | Random Forest | 0,593 ± 0,012 | `n_estimators=400`, `max_depth=20`, `min_samples_leaf=3` |
+| A — ingresso | SVM | 0,582 ± 0,022 | `C=3`, `gamma=0,01` |
+| A — ingresso | Regressão Logística | 0,573 ± 0,020 | `C=0,1` |
+| A — ingresso | Árvore de Decisão | 0,522 ± 0,028 | `max_depth` sem limite, `min_samples_leaf=30` |
 
-| Cenário | Modelo | Macro-F1 na validação cruzada (média ± desvio-padrão) | Macro-F1 no teste | Recall de `Dropout` no teste |
-|---|---|---|---|---|
-| A — ingresso | Regressão Logística | A preencher | A preencher | A preencher |
-| A — ingresso | Árvore de Decisão | A preencher | A preencher | A preencher |
-| A — ingresso | Random Forest | A preencher | A preencher | A preencher |
-| A — ingresso | SVM | A preencher | A preencher | A preencher |
-| B — ingresso + primeiro semestre | Regressão Logística | A preencher | A preencher | A preencher |
-| B — ingresso + primeiro semestre | Árvore de Decisão | A preencher | A preencher | A preencher |
-| B — ingresso + primeiro semestre | Random Forest | A preencher | A preencher | A preencher |
-| B — ingresso + primeiro semestre | SVM | A preencher | A preencher | A preencher |
-
-A tabela deverá ser preenchida com os resultados efetivamente produzidos pelo código. Os modelos serão comparados considerando a métrica principal, a variabilidade observada na validação cruzada e o desempenho por classe.
+No cenário B, Random Forest, SVM e Regressão Logística ficaram praticamente empatados: a diferença entre eles (até 0,011) é menor que o desvio entre partições (cerca de 0,02). A Árvore de Decisão isolada ficou claramente abaixo dos outros três nos dois cenários.
 
 ### 5.3 Ajuste de hiperparâmetros
 
-O relatório documentará o ajuste de hiperparâmetros de pelo menos dois modelos.
+Todos os quatro modelos passaram por busca em grade com validação cruzada de 5 partições e critério macro-F1 (grades na seção 4.5). A tabela abaixo compara com a primeira versão (26/10), que usava a mesma divisão e as mesmas partições, mas tratava os códigos como números e não ajustava a árvore nem o SVM:
 
-Para cada modelo ajustado, serão informados:
+| Modelo | Versão 1, cenário A | Versão 2, cenário A | Versão 1, cenário B | Versão 2, cenário B |
+|---|---|---|---|---|
+| Regressão Logística | 0,525 | 0,573 | 0,667 | 0,684 |
+| Árvore de Decisão | 0,475 | 0,522 | 0,570 | 0,628 |
+| Random Forest | 0,586 | 0,593 | 0,691 | 0,695 |
+| SVM | 0,538 | 0,582 | 0,659 | 0,685 |
 
-- Hiperparâmetros avaliados.
-- Valores ou intervalos utilizados na busca.
-- Método de validação empregado.
-- Métrica utilizada para selecionar a configuração.
-- Melhores hiperparâmetros encontrados.
-- Desempenho obtido na validação cruzada e no teste reservado.
+- A **Árvore de Decisão** foi a que mais ganhou com o ajuste. Sem restrição, ela decorava o treino. Com `min_samples_leaf=30`, que exige ao menos 30 estudantes por folha, passou de 0,570 para 0,628 no cenário B.
+- A **Regressão Logística e o SVM** ganharam principalmente com o one-hot dos códigos: +0,05 no cenário A, onde estão os atributos codificados.
+- A **Random Forest** quase não mudou, porque árvores conseguem separar códigos mesmo tratados como número.
+- Para o SVM, a busca escolheu `C=3`, o maior valor da grade. Uma grade maior poderia melhorar um pouco o resultado, mas o ganho esperado é menor que o desvio entre partições.
 
-**Resultados do ajuste:** [preencher após a execução].
+### 5.4 Contribuição do primeiro semestre
 
-### 5.4 Análise da contribuição do primeiro semestre
+Como as partições de validação são as mesmas nos dois cenários, foi possível medir o ganho do cenário B sobre o A em cada partição:
 
-A comparação entre os cenários A e B será utilizada para avaliar se a inclusão de indicadores acadêmicos do primeiro semestre acrescenta capacidade preditiva.
+| Modelo | Ganho médio de macro-F1 (B − A) | Menor ganho | Maior ganho |
+|---|---|---|---|
+| Regressão Logística | +0,111 | +0,081 | +0,137 |
+| Árvore de Decisão | +0,106 | +0,067 | +0,156 |
+| SVM | +0,103 | +0,093 | +0,125 |
+| Random Forest | +0,102 | +0,090 | +0,110 |
 
-A análise deverá considerar:
+1. **O macro-F1 aumentou** em cerca de 0,10, de 0,59 para 0,70 no melhor modelo.
+2. **O ganho foi consistente:** apareceu nos quatro modelos e em todas as 20 comparações (4 modelos × 5 partições), e o menor ganho foi de +0,067.
+3. Na importância de atributos da Random Forest final, os três primeiros são do 1º semestre: disciplinas aprovadas (0,109), nota (0,072) e avaliações (0,058). Depois vêm a nota de admissão (0,048), a idade (0,045) e a mensalidade em dia (0,044). O indicador "sem nota" criado na preparação aparece em 8º (0,030).
+4. Mesmo só com dados de ingresso, o modelo fica bem acima do acaso (macro-F1 de 0,59). Ainda assim, o primeiro semestre é a informação que mais ajuda.
 
-1. Se o macro-F1 aumentou, diminuiu ou permaneceu semelhante.
-2. Se a variação foi consistente entre os diferentes modelos.
-3. Como o recall da classe `Dropout` se comportou.
-4. Se houve diferenças importantes entre o desempenho médio na validação cruzada e o resultado no teste.
-5. Quais limitações podem influenciar a interpretação dos resultados.
+Essa melhora mostra que os indicadores do 1º semestre ajudam a **prever** a situação final. Ela não mostra que o desempenho **causa** a evasão: um estudante que já pretende sair pode simplesmente deixar de fazer as avaliações.
 
-**Análise dos resultados:** [preencher após a execução].
+### 5.5 Avaliação final no teste (uma única vez)
 
-Uma eventual melhora no cenário B indicará que os atributos adicionais contribuíram para a previsão nas condições avaliadas. Entretanto, não demonstrará que o desempenho acadêmico seja a causa da evasão.
+Modelo final: **Random Forest, cenário B** (`n_estimators=400`, `max_depth=20`, `min_samples_leaf=1`), reajustado com todo o treino e avaliado nos 885 estudantes reservados.
 
-### 5.5 Matrizes de confusão e erros de classificação
+| Métrica | Valor no teste |
+|---|---|
+| Macro-F1 | **0,670** (validação cruzada: 0,695) |
+| Acurácia | 0,727 |
+| Acurácia balanceada | 0,668 |
+| Recall de `Dropout` | 0,673 |
 
-As matrizes de confusão serão utilizadas para examinar os tipos de erro cometidos pelos modelos.
+| Classe | Precisão | Recall | F1 | Estudantes |
+|---|---|---|---|---|
+| Dropout | 0,776 | 0,673 | 0,721 | 284 |
+| Enrolled | 0,435 | 0,484 | 0,458 | 159 |
+| Graduate | 0,812 | 0,848 | 0,830 | 442 |
 
-Será dada atenção especial aos casos em que estudantes da classe `Dropout` forem classificados como `Enrolled` ou `Graduate`, assim como aos casos em que estudantes das outras classes forem classificados incorretamente como evadidos.
+**Matriz de confusão (linhas = classe real, colunas = previsão):**
 
-Essa análise complementará as métricas agregadas e permitirá discutir os limites das previsões. Os resultados deverão ser interpretados considerando que erros de classificação podem ter consequências diferentes dependendo da finalidade e da forma de utilização do modelo.
+| Real \ Previsto | Dropout | Enrolled | Graduate |
+|---|---|---|---|
+| Dropout | **191** | 52 | 41 |
+| Enrolled | 36 | **77** | 46 |
+| Graduate | 19 | 48 | **375** |
 
-**Análise das matrizes de confusão:** [preencher após a execução].
+O resultado no teste (0,670) ficou 0,025 abaixo da validação cruzada (0,695). A queda é pequena e esperada, já que o modelo foi escolhido como o melhor de oito. Isso indica que a estimativa da validação cruzada era confiável.
+
+### 5.6 Erros de classificação
+
+- **Evadidos não encontrados:** 93 dos 284 (33%). Desses, 52 foram previstos como *Enrolled* e 41 como *Graduate*. São os erros mais caros num uso de apoio, porque o estudante em risco não seria contatado.
+- **Falsos alarmes de evasão:** 55 estudantes (36 *Enrolled* e 19 *Graduate*) foram previstos como *Dropout*. A precisão de 0,776 significa que pouco mais de 1 em cada 5 alertas de evasão seria para alguém que não evadiu.
+- ***Enrolled* é a classe mais difícil:** só 77 dos 159 acertos (recall de 0,484), com erros divididos entre as outras duas classes. Faz sentido, porque "ainda matriculado" não é um desfecho final: parte desses estudantes vai concluir e parte vai evadir depois do período observado.
 
 ## 6. Discussão
 
-A discussão será construída a partir dos resultados reais dos experimentos, relacionando-os à pergunta de pesquisa e aos objetivos definidos.
+O desempenho no primeiro semestre tem associação forte com a situação acadêmica posterior. Estudantes que evadem aprovam em média menos da metade das disciplinas dos que concluem. Incluir esses indicadores aumentou o macro-F1 em cerca de 0,10 em todos os modelos testados, de forma estável. A resposta à pergunta de pesquisa é, portanto, que o primeiro semestre acrescenta capacidade preditiva relevante e consistente em relação ao que se sabe no ingresso.
 
-O primeiro ponto será avaliar se os indicadores de desempenho do primeiro semestre apresentam associação descritiva com a situação acadêmica e se sua inclusão melhora a classificação em comparação com o cenário baseado em informações disponíveis no ingresso.
+Entre as famílias de modelos, a diferença foi pequena. Random Forest, SVM e Regressão Logística ficaram dentro de um desvio-padrão uns dos outros no cenário B. Isso sugere que boa parte do sinal é capturada por relações quase lineares (mais aprovações, menos evasão), e que um modelo simples e interpretável como a Regressão Logística seria uma alternativa razoável à Random Forest, perdendo apenas 0,011 de macro-F1 na validação. A Árvore de Decisão isolada foi a mais fraca, mesmo com ajuste, o que é coerente com sua variância maior.
 
-O segundo ponto será comparar o comportamento das diferentes famílias de modelos. Diferenças de desempenho poderão indicar que determinados algoritmos representam melhor os padrões presentes na base, mas a interpretação deverá considerar a variabilidade da validação cruzada, o desempenho por classe e a possibilidade de sobreajuste.
+A decisão mais difícil do trabalho foi a avaliação. A primeira versão comparava os oito modelos diretamente no teste. Os números pareciam bons, mas usar o teste para escolher o modelo o transforma em mais um conjunto de validação, e a estimativa final deixa de ser honesta. Refazer a avaliação para que o teste fosse usado uma única vez obrigou a mover toda a comparação para a validação cruzada. Em troca, o número final (0,670) é uma estimativa confiável, e ficou próximo do previsto pela validação.
 
-O terceiro ponto será discutir o compromisso entre capacidade preditiva e utilização responsável dos resultados. Um modelo com bom desempenho agregado ainda pode apresentar dificuldades para identificar uma classe específica ou cometer erros relevantes em determinados grupos de estudantes.
+Também se mostrou importante olhar os dados antes de modelar. Tratar a nota 0 como "sem nota" e converter os códigos em categorias trouxe ganhos de até +0,05 nos modelos lineares. Nenhuma dessas decisões teria aparecido só olhando as métricas.
 
-Por fim, os resultados deverão ser interpretados à luz das características da base, de sua origem institucional e das limitações dos atributos disponíveis. A discussão não deverá apresentar associações estatísticas ou previsões como explicações causais para a evasão.
-
-**Discussão baseada nos resultados:** [preencher após a execução dos experimentos].
+Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evadidos não foi encontrado, e a classe *Enrolled* continua mal resolvida. Qualquer uso prático precisaria escolher, junto com a instituição, o equilíbrio entre deixar de encontrar estudantes em risco e gerar alertas falsos.
 
 ## 7. Limitações e uso responsável
 
-Este estudo apresenta limitações que devem ser consideradas na interpretação dos resultados.
+**Origem dos dados:** a base corresponde a uma única instituição de Portugal. Os resultados não representam necessariamente a realidade de outras instituições ou países.
 
-**Origem dos dados:** a base corresponde a uma instituição de Portugal. Os resultados não representam necessariamente a realidade de outras instituições ou países.
+**Momento das variáveis:** a documentação não informa quando `Tuition fees up to date` e `Debtor` foram registrados. Se forem posteriores ao primeiro semestre, o desempenho estimado está otimista. Uma versão futura deveria testar os cenários sem esses dois atributos.
 
-**Disponibilidade das variáveis:** a capacidade de prever a situação acadêmica depende das informações disponíveis no momento da previsão. A utilização de atributos posteriores a esse momento pode produzir estimativas artificialmente elevadas e comprometer a validade do experimento.
+**Classe *Enrolled*:** representa estudantes sem desfecho final no momento da coleta, o que torna essa classe ambígua por natureza e limita o desempenho possível.
 
 **Natureza observacional dos dados:** os padrões encontrados não demonstram que uma variável cause a evasão. Outros fatores não registrados na base podem influenciar a trajetória acadêmica.
 
-**Distribuição das classes:** diferenças na frequência das categorias podem afetar o comportamento dos modelos. Por esse motivo, a avaliação deverá incluir métricas por classe e não apenas acurácia global.
+**Busca de hiperparâmetros limitada:** as grades foram pequenas, e no SVM o melhor `C` ficou no limite da grade.
 
 **Generalização:** o desempenho medido na base utilizada não garante resultados equivalentes em novos contextos. Uma aplicação prática exigiria validação adicional com dados representativos da população de interesse.
 
-**Risco de estigmatização:** previsões de evasão não devem ser utilizadas para rotular estudantes, restringir oportunidades ou substituir a avaliação humana. Caso sejam utilizadas em pesquisas futuras para apoiar ações de acompanhamento, deverão servir como instrumento complementar para oferecer apoio, respeitando a privacidade e as particularidades de cada estudante.
+**Risco de estigmatização:** previsões de evasão não devem ser utilizadas para rotular estudantes, restringir oportunidades ou substituir a avaliação humana. Caso sejam utilizadas para apoiar ações de acompanhamento, deverão servir como instrumento complementar para oferecer apoio, respeitando a privacidade e as particularidades de cada estudante.
 
-**Interpretabilidade:** a importância de uma variável para a previsão não significa que ela seja a causa do resultado acadêmico. Qualquer interpretação deverá considerar as limitações do modelo e dos dados.
+**Interpretabilidade:** a importância de uma variável para a previsão não significa que ela seja a causa do resultado acadêmico.
 
 ## 8. Conclusão
 
-**Esta seção deverá ser finalizada após a execução dos experimentos.**
+Os indicadores de desempenho do primeiro semestre acrescentam capacidade preditiva relevante à previsão da situação acadêmica. O macro-F1 subiu de 0,59 (só ingresso) para cerca de 0,70 (ingresso + 1º semestre) na validação cruzada, de forma consistente nos quatro modelos e em todas as partições. O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 no teste, avaliado uma única vez, e identificou 67% dos estudantes que evadiram. A Regressão Logística ficou muito próxima, o que a torna uma alternativa interpretável. A classe *Enrolled* foi a mais difícil (F1 de 0,46), por representar uma situação ainda sem desfecho.
 
-A conclusão deverá responder à pergunta de pesquisa utilizando os resultados efetivamente obtidos. Deverá indicar se os indicadores do primeiro semestre acrescentaram capacidade preditiva, quais modelos apresentaram melhor desempenho segundo os critérios estabelecidos e como se comportou a identificação da classe `Dropout`.
-
-Também deverá destacar as principais limitações encontradas, incluindo a origem dos dados, a disponibilidade das variáveis e a possibilidade de os resultados não se generalizarem para outras populações.
-
-Como continuidade, poderão ser consideradas novas avaliações com dados de outras instituições, análises adicionais sobre os erros de classificação e investigações sobre formas responsáveis de utilizar modelos preditivos para apoiar o acompanhamento acadêmico.
+As principais limitações são a origem em uma única instituição, a incerteza sobre o momento de registro de atributos financeiros e a natureza observacional dos dados. Como continuidade, sugere-se testar os cenários sem os atributos financeiros, avaliar com dados de outras instituições e estudar o limiar de decisão para equilibrar evadidos não encontrados e alertas falsos.
 
 ## Referências
 
-UCI MACHINE LEARNING REPOSITORY. *Predict Students' Dropout and Academic Success*. Disponível em: https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success. Acesso em: [preencher com a data real de consulta].
+UCI MACHINE LEARNING REPOSITORY. *Predict Students' Dropout and Academic Success*. Disponível em: https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success. Acesso em: 30 nov. 2026.
 
-BRASIL. INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). *Indicadores de Fluxo da Educação Superior*. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-fluxo-da-educacao-superior. Acesso em: [preencher com a data real de consulta].
+BRASIL. INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). *Indicadores de Fluxo da Educação Superior*. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-fluxo-da-educacao-superior. Acesso em: 26 out. 2026.
+
+PEDREGOSA, F. et al. Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, v. 12, p. 2825–2830, 2011.

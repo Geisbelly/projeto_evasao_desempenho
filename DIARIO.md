@@ -86,9 +86,58 @@ Foram identificadas fontes institucionais, como a Plataforma Nilo Peçanha e os 
 
 ---
 
+## Sessão 2 — Revisão da primeira versão, correção da avaliação e resultados
+
+**Data:** 30-11-2026
+
+**Participantes:** Geisbelly.
+
+### 1. Objetivo da sessão
+
+Revisar o repositório contra o enunciado antes da entrega (07/12), corrigir o que não atendia e preencher o relatório com os resultados reais.
+
+### 2. Ponto de partida
+
+Já existia uma primeira execução do script, com resultados de 26/10 que agora estão em `results/versao_1/`: 4 modelos × 2 cenários, com o cenário B (ingresso + 1º semestre) bem acima do A. Mas o relatório ainda tinha a seção de resultados inteira em branco, e o notebook nunca tinha sido executado.
+
+### 3. O que deu errado na primeira versão
+
+- **O teste era usado 8 vezes.** O script avaliava os 8 modelos no conjunto de teste. O enunciado pede que o teste seja usado uma vez só. Se escolhêssemos o modelo olhando esses números, o teste viraria mais uma validação, e o resultado final ficaria otimista.
+- **`Marital status` ficava de fora sem aviso.** Na base, a coluna se chama `Marital Status`, com S maiúsculo. A lista de atributos de ingresso usava o nome errado, e o filtro `if c in X.columns` descartava a coluna sem dar erro. O cenário A tinha 23 atributos em vez de 24.
+- **Códigos tratados como números.** `Course`, `Application mode`, `Mother's occupation` e outros 6 atributos são códigos (o curso 9500, por exemplo), mas entravam como quantidade e eram padronizados. Para a Regressão Logística e o SVM, isso cria uma ordem que não existe.
+- **Nota zero.** Explorando a nota do 1º semestre, apareceu um pico em 0 (718 alunos) e praticamente nada entre 0 e 10. Nenhum desses 718 tem disciplina aprovada, e 79% deles evadiram. O zero quer dizer "sem nota", e a primeira versão o tratava como a nota mais baixa da escala.
+- **Árvore e SVM sem ajuste.** Só a Regressão Logística e a Random Forest tinham busca de hiperparâmetros. A árvore sem limite decorava o treino (macro-F1 de 0,57 no cenário B).
+
+### 4. O que mudamos e por quê
+
+- **Avaliação:** toda comparação (entre modelos e entre cenários) passou para a validação cruzada no treino. O modelo final é o de maior macro-F1 na validação, escolhido antes de olhar o teste, e só ele é avaliado no teste, uma vez. Os dois cenários usam a mesma divisão e as mesmas partições, o que permite comparar A e B partição a partição.
+- **Preparação:** corrigimos o nome `Marital Status`, aplicamos one-hot nos 9 atributos codificados (categorias com menos de 10 alunos agrupadas) e transformamos a nota 0 em ausente, com mediana mais indicador "sem nota".
+- **Busca de hiperparâmetros nos quatro modelos.** Para a árvore, `max_depth` e `min_samples_leaf`; para o SVM, `C` e `gamma`. Tiramos `probability=True` do SVM, que só deixava o treino mais lento e não era usado.
+- **Notebook:** reescrito na ordem exploração → preparação → modelos → teste, importando as funções do script para os números serem os mesmos.
+
+### 5. Resultados
+
+- **Validação cruzada, cenário B:** Random Forest 0,695, SVM 0,685, Regressão Logística 0,684 e Árvore 0,628 de macro-F1. As três primeiras ficam empatadas dentro do desvio (cerca de 0,02).
+- **Ganho do 1º semestre:** cerca de +0,10 de macro-F1 em todos os modelos e em todas as partições (menor ganho: +0,067).
+- **Comparação com a versão 1:** a Regressão Logística e o SVM ganharam cerca de +0,05 no cenário A, principalmente pelo one-hot. A árvore ganhou +0,06 no cenário B com o ajuste. A Random Forest quase não mudou.
+- **Teste, uma vez:** Random Forest no cenário B, com macro-F1 de 0,670, acurácia de 0,727 e recall de *Dropout* de 0,673. *Enrolled* é a classe mais difícil (F1 de 0,46).
+
+### 6. Pontos em aberto
+
+- Não sabemos em que momento `Tuition fees up to date` e `Debtor` foram registrados. Se for depois do 1º semestre, eles carregam informação do futuro. Mantivemos os dois e registramos isso como limitação.
+- No SVM, o melhor `C` ficou no limite da grade (3). Ampliar a grade pode render um pouco mais, mas a diferença esperada é menor que o desvio.
+
+### 7. Próximos passos
+
+1. Revisar com o grupo o relatório e as decisões desta sessão.
+2. Se der tempo, testar os cenários sem os atributos financeiros.
+3. Preparar a apresentação de 12/12: o problema, a decisão mais difícil (refazer a avaliação para usar o teste uma vez só) e o resultado.
+
+---
+
 ## Modelo para as próximas sessões
 
-### Sessão 1 — [AAAA-MM-DD]
+### Sessão N — [AAAA-MM-DD]
 
 **Participantes:** [nomes dos participantes presentes]
 
