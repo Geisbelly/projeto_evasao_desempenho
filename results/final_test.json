@@ -1,5 +1,5 @@
 {
-  "aviso": "Avaliação única no conjunto de teste. Não rodar de novo para escolher modelo.",
+  "aviso": "Avaliação do modelo final no teste. A mesma divisão já foi consultada na versão 1 (results/versao_1/). Não rodar de novo para escolher modelo.",
   "scenario": "B_ingresso_mais_1o_semestre",
   "model": "RandomForest",
   "best_params": {

@@ -193,7 +193,7 @@ def main():
     pred = final_model.predict(X_test)
     report = classification_report(y_test, pred, labels=LABELS, output_dict=True, zero_division=0)
     final = {
-        "aviso": "Avaliação única no conjunto de teste. Não rodar de novo para escolher modelo.",
+        "aviso": "Avaliação do modelo final no teste. A mesma divisão já foi consultada na versão 1 (results/versao_1/). Não rodar de novo para escolher modelo.",
         "scenario": best["scenario"], "model": best["model"],
         "best_params": json.loads(best["best_params"]),
         "cv_macro_f1_mean": float(best["cv_macro_f1_mean"]),

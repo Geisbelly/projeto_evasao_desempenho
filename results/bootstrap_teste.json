@@ -1,0 +1,13 @@
+{
+  "aviso": "Bootstrap das previsões do modelo final; não usa o teste de novo.",
+  "modelo": "RandomForest (B_ingresso_mais_1o_semestre)",
+  "n_teste": 885,
+  "n_reamostras": 20000,
+  "semente": 42,
+  "macro_f1_teste": 0.6695780226711935,
+  "ic95_percentil": [
+    0.6357122255025877,
+    0.7024745184507303
+  ],
+  "desvio_padrao_bootstrap": 0.016901312803507464
+}

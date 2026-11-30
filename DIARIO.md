@@ -1,7 +1,7 @@
 # Diário de desenvolvimento
 
 **Projeto:** Análise da relação entre desempenho acadêmico e evasão no ensino superior utilizando Machine Learning  
-**Participantes:** Geisbelly, Maria Antonia e Kevin
+**Participantes:** Geisbelly, Maria Antonia e Keven
 
 Este diário documenta as decisões, tentativas, dificuldades e atividades realizadas pelo grupo durante o desenvolvimento do projeto. Cada entrada corresponde a uma sessão real de trabalho e registra o progresso alcançado e os próximos passos definidos.
 
@@ -9,7 +9,7 @@ Este diário documenta as decisões, tentativas, dificuldades e atividades reali
 
 **Data:** 22-10-2026
 
-**Participantes:** Geisbelly, Maria Antonia e Kevin.
+**Participantes:** Geisbelly, Maria Antonia e Keven.
 
 ### 1. Objetivo da sessão
 
@@ -100,7 +100,7 @@ Revisar o repositório contra o enunciado antes da entrega (07/12), corrigir o q
 
 ### 2. Ponto de partida
 
-Já existia uma primeira execução do script, feita em 26/10 e agora guardada em `results/versao_1/`: 4 modelos × 2 cenários, com o cenário B (ingresso + 1º semestre) bem acima do A. Mas o relatório ainda tinha a seção de resultados inteira em branco, e o notebook nunca tinha sido executado.
+Já existia uma primeira execução do script, feita em 22/10 e agora guardada em `results/versao_1/`: 4 modelos × 2 cenários, com o cenário B (ingresso + 1º semestre) bem acima do A. Mas o relatório ainda tinha a seção de resultados inteira em branco, e o notebook nunca tinha sido executado.
 
 ### 3. O que deu errado na primeira versão
 

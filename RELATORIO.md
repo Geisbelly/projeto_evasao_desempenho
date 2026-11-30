@@ -3,12 +3,12 @@
 **Disciplina:** Projeto Prático — Machine Learning  
 **Turma:** 16938  
 **Período letivo:** 2026/2  
-**Integrantes:** Geisbelly, Maria Antonia e Kevin  
+**Integrantes:** Geisbelly, Maria Antonia e Keven  
 **Data:** 30-11-2026
 
 ## Resumo
 
-Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal. Na versão atual, o teste foi avaliado apenas no modelo final; entretanto, a mesma divisão já havia sido avaliada nos oito modelos da versão 1, de modo que a medida final não é totalmente independente do histórico do projeto. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. Um bootstrap das previsões já registradas estimou intervalo de 95% de 0,636 a 0,701 para o macro-F1, condicionado a esse modelo e a essas previsões. A classe mais difícil foi *Enrolled* (F1 de 0,46). Uma análise de sensibilidade, feita só com validação cruzada, mostrou que retirar os atributos financeiros de registro incerto reduz o macro-F1 em 0,02 a 0,05, mas mantém o ganho do primeiro semestre. Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
+Este trabalho investiga se o desempenho acadêmico no primeiro semestre acrescenta capacidade preditiva à identificação de estudantes que evadem (*Dropout*), permanecem matriculados (*Enrolled*) ou concluem o curso (*Graduate*). Foi utilizada a base *Predict Students' Dropout and Academic Success* (UCI Machine Learning Repository), com 4.424 estudantes e 36 atributos. Foram comparados dois cenários de previsão: (A) apenas informações disponíveis no ingresso e (B) ingresso acrescido dos indicadores do primeiro semestre. Quatro modelos foram treinados, todos com busca de hiperparâmetros: Regressão Logística, Árvore de Decisão, Random Forest e SVM. A comparação foi feita por validação cruzada estratificada em 5 partições, com macro-F1 como métrica principal. Na versão atual, o teste foi avaliado apenas no modelo final; entretanto, a mesma divisão já havia sido avaliada nos oito modelos da versão 1, de modo que a medida final não é totalmente independente do histórico do projeto. A inclusão do primeiro semestre aumentou o macro-F1 em cerca de 0,10 em todos os modelos e partições (de 0,59 para 0,70 no melhor modelo). O modelo final, uma Random Forest no cenário B, obteve macro-F1 de 0,670 e recall de 0,673 para a classe *Dropout* no teste. Um bootstrap das previsões já registradas estimou intervalo de 95% de 0,636 a 0,702 para o macro-F1, condicionado a esse modelo e a essas previsões. A classe mais difícil foi *Enrolled* (F1 de 0,46). Uma análise de sensibilidade, feita só com validação cruzada, mostrou que retirar os atributos financeiros de registro incerto reduz o macro-F1 em 0,02 a 0,05, mas mantém o ganho do primeiro semestre. Os resultados indicam associação forte entre o desempenho inicial e a situação posterior, mas não demonstram causalidade, e a base se refere a uma única instituição.
 
 **Palavras-chave:** evasão acadêmica; ensino superior; desempenho acadêmico; Machine Learning; classificação.
 
@@ -89,7 +89,7 @@ Essas fontes servem apenas para contextualização e não foram usadas no treina
 
 ### 4.1 Abordagem geral
 
-Estudo quantitativo de classificação supervisionada multiclasse, com alvo `Dropout`, `Enrolled` ou `Graduate`. As etapas foram: exploração, preparação, definição dos cenários, divisão treino/teste, busca de hiperparâmetros com validação cruzada, escolha do modelo final, avaliação única no teste e interpretação.
+Estudo quantitativo de classificação supervisionada multiclasse, com alvo `Dropout`, `Enrolled` ou `Graduate`. As etapas foram: exploração, preparação, definição dos cenários, divisão treino/teste, busca de hiperparâmetros com validação cruzada, escolha do modelo final, avaliação desse modelo no teste e interpretação.
 
 O trabalho está em `notebooks/01_analise_e_modelagem.ipynb` (exploração, modelagem e teste final) e `notebooks/02_analise_sensibilidade.ipynb` (verificações feitas depois do teste, só com validação cruzada). As funções de preparação e de modelagem ficam em `src/run_experiments.py`, que o notebook importa, então os dois produzem os mesmos números. As tabelas geradas ficam em `results/`.
 
@@ -136,6 +136,8 @@ Foram avaliados quatro modelos, **todos com busca de hiperparâmetros** (`GridSe
 - **Validação cruzada** estratificada em 5 partições, embaralhadas com semente fixa, só no treino. As partições são as mesmas para todos os modelos e cenários, o que permite comparar A e B partição a partição.
 - **Escolha do modelo final:** maior macro-F1 médio na validação cruzada, antes da avaliação final do teste nesta versão. A mesma divisão já havia sido avaliada na versão 1, conforme a ressalva abaixo.
 - **Avaliação final na versão atual:** só o modelo final foi avaliado no teste, após o reajuste com todo o treino. Contudo, a mesma divisão de teste já havia sido avaliada nos oito modelos da versão 1; a métrica atual não deve ser apresentada como inteiramente independente.
+
+**Reprodutibilidade da Random Forest.** Mesmo com `random_state=42`, a Random Forest com `n_jobs=-1` soma as probabilidades das árvores em paralelo, em ordem que muda entre execuções. As diferenças são da ordem de 1e-16, mas trocam a classe prevista quando duas classes empatam, e o macro-F1 pode variar na terceira casa decimal ao rodar `src/run_experiments.py` de novo. Os números deste relatório são os salvos em `results/`. Na análise de sensibilidade (`src/analise_sensibilidade.py`) a floresta usa `n_jobs=1`, e duas execuções seguidas produzem o mesmo arquivo.
 
 **Validação cruzada não aninhada.** As mesmas cinco partições são usadas tanto para escolher os hiperparâmetros (`GridSearchCV`) quanto para apresentar as médias de macro-F1 e escolher entre modelos/cenários. Como não há uma camada externa independente, essas médias podem estar otimistas devido à seleção. A comparação entre A e B usa partições pareadas e é consistente entre os modelos, mas não elimina esse viés.
 
@@ -246,7 +248,7 @@ Modelo final: **Random Forest, cenário B** (`n_estimators=400`, `max_depth=20`,
 
 O macro-F1 no teste ficou 0,025 abaixo da média de validação cruzada. Essa diferença, por si só, não demonstra que a validação cruzada seja confiável: os hiperparâmetros e o modelo foram escolhidos nas mesmas partições usadas para calcular a média, o que pode produzir otimismo.
 
-Como medida descritiva da incerteza amostral do teste, foi feito bootstrap pareado das 885 combinações já registradas de classe real e prevista, usando a matriz de confusão, 20.000 reamostragens e intervalo percentil de 95% (semente 42). O intervalo estimado para o macro-F1 é **0,636–0,701**. Esse intervalo é condicionado ao modelo treinado e às previsões existentes; não corrige a consulta histórica do conjunto de teste, o viés de seleção nem a incerteza de treinamento.
+Como medida descritiva da incerteza amostral do teste, foi feito bootstrap pareado das 885 combinações já registradas de classe real e prevista, usando a matriz de confusão, 20.000 reamostragens e intervalo percentil de 95% (semente 42). O intervalo estimado para o macro-F1 é **0,636–0,702** (`src/bootstrap_teste.py`, resultado em `results/bootstrap_teste.json`). Esse intervalo é condicionado ao modelo treinado e às previsões existentes; não corrige a consulta histórica do conjunto de teste, o viés de seleção nem a incerteza de treinamento.
 
 ### 5.6 Erros de classificação
 
@@ -264,7 +266,7 @@ Depois do teste final, verificamos duas dúvidas sem usar o teste de novo (`note
 |---|---|---|---|---|---|
 | Regressão Logística | 0,573 | 0,538 | 0,684 | 0,655 | +0,118 |
 | Árvore de Decisão | 0,522 | 0,487 | 0,628 | 0,609 | +0,123 |
-| Random Forest | 0,593 | 0,552 | 0,695 | 0,662 | +0,112 |
+| Random Forest | 0,593 | 0,552 | 0,695 | 0,663 | +0,112 |
 | SVM | 0,582 | 0,537 | 0,685 | 0,658 | +0,121 |
 
 - Sem os dois atributos, o macro-F1 cai de 0,02 a 0,05, mais no cenário A do que no B.

@@ -44,6 +44,11 @@ def main():
     for nome, feats in [("A_ingresso", A), ("B_ingresso_mais_1o_semestre", B)]:
         X_train = feats.drop(columns=FINANCEIROS).loc[idx_train]
         for model_name, (model, grid) in rx.model_specs().items():
+            if model_name == "RandomForest":
+                # Com n_jobs=-1 a floresta soma as probabilidades das árvores em paralelo,
+                # em ordem variável; diferenças de 1e-16 trocam a classe em empates e o
+                # macro-F1 mudava na 3ª casa entre execuções. A busca já roda em paralelo.
+                model = model.set_params(n_jobs=1)
             r = cv_search(X_train, y_train, cv, model, grid)
             orig = base[(base.scenario == nome) & (base.model == model_name)].iloc[0]
             rows.append({"analise": "sem_financeiros", "scenario": nome, "model": model_name, **r,

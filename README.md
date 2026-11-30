@@ -37,12 +37,14 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
 ├── src/
 │   ├── run_experiments.py      # preparação, modelos e avaliação (os notebooks importam daqui)
 │   ├── analise_sensibilidade.py
+│   ├── bootstrap_teste.py      # intervalo de 95% do macro-F1 no teste, sem treinar de novo
 │   └── exportar_web.py         # exporta números e modelo da demo para docs/dados.js
 └── results/
     ├── cv_comparison.csv       # validação cruzada: 4 modelos × 2 cenários
     ├── cv_fold_scores.csv      # macro-F1 de cada partição
     ├── cv_ganho_cenario_B.csv  # ganho do cenário B sobre o A, por modelo
     ├── final_test.json         # avaliação final na versão atual; consulte a ressalva histórica
+    ├── bootstrap_teste.json    # intervalo de 95% do macro-F1 no teste
     ├── sensibilidade_cv.csv    # sem atributos financeiros e SVM com grade maior
     ├── experiment_metadata.json
     └── versao_1/               # primeira execução (22/10), mantida para comparação
@@ -58,6 +60,7 @@ source .venv/bin/activate        # macOS/Linux
 pip install -r requirements.txt
 python src/run_experiments.py        # modelos e teste final
 python src/analise_sensibilidade.py   # depois do anterior; só validação cruzada
+python src/bootstrap_teste.py         # intervalo do macro-F1 a partir de final_test.json
 ```
 
 O primeiro acesso requer conexão à internet para obter a base pelo pacote `ucimlrepo`. Os resultados são gravados em `results/`. Cada script leva cerca de 1 a 2 minutos.

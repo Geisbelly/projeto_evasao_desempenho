@@ -757,6 +757,7 @@
             `Teste (avaliação final da versão atual): macro-F1 = ${F3(D.final.test_macro_f1)} | acurácia = ${F3(D.final.test_accuracy)} | recall Dropout = ${F3(D.final.test_recall_dropout)}`,
             "→ results/cv_comparison.csv · cv_fold_scores.csv · cv_ganho_cenario_B.csv · final_test.json · experiment_metadata.json"] },
     { cmd: "python src/analise_sensibilidade.py", com: "depois do anterior; não lê o teste", out: ["→ results/sensibilidade_cv.csv"] },
+    { cmd: "python src/bootstrap_teste.py", com: "IC 95% do macro-F1 com as previsões salvas", out: ["IC 95% (bootstrap, 20000 reamostras): 0.636 a 0.702"] },
     { cmd: "jupyter notebook", com: "abrir o 01 e depois o 02, executando as células em ordem",
       out: ["notebooks/01_analise_e_modelagem.ipynb  (importa src/run_experiments.py: mesmos números)", "notebooks/02_analise_sensibilidade.ipynb"] },
     { cmd: "python src/exportar_web.py", com: "atualiza esta apresentação", out: [`→ docs/dados.js · ${ME.atributos.length} atributos no modelo do simulador`] },
