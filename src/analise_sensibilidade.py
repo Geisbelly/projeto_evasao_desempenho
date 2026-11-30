@@ -1,7 +1,8 @@
 """Análises de sensibilidade, feitas SÓ com validação cruzada no treino.
 
-O conjunto de teste já foi usado uma vez (results/final_test.json) e não é
-tocado aqui. Estas análises respondem a dúvidas levantadas no relatório:
+O conjunto de teste não é lido nem avaliado por este script. A divisão já foi
+avaliada nos oito modelos da versão 1 e no modelo final da versão atual
+(results/final_test.json). Estas análises respondem a dúvidas levantadas no relatório:
 
 1. Sem atributos financeiros: quanto o desempenho cai se tirarmos
    `Tuition fees up to date` e `Debtor`, cujo momento de registro é incerto?
