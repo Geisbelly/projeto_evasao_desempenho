@@ -2,7 +2,8 @@
 
 Projeto prático de Machine Learning — 2026/2
 
-**Apresentação (com simulador do modelo):** https://geisbelly.github.io/projeto_evasao_desempenho/
+**Apresentação (com simulador do modelo):** https://geisbelly.github.io/projeto_evasao_desempenho/  
+**Simulação de uso (a coordenação usando o modelo):** https://geisbelly.github.io/projeto_evasao_desempenho/uso.html
 
 ## Pergunta de pesquisa
 Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situação acadêmica posterior dos estudantes, e quanto esse desempenho acrescenta à capacidade preditiva de modelos de Machine Learning?
@@ -33,7 +34,9 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
 ├── docs/                       # apresentação (GitHub Pages)
 │   ├── index.html
 │   ├── estilo.css, app.js, modelo.js
-│   └── dados.js                # gerado por src/exportar_web.py
+│   ├── dados.js                # gerado por src/exportar_web.py
+│   ├── uso.html, uso.css, uso.js   # simulação de uso pela coordenação
+│   └── uso_dados.js            # alunos do treino com risco por validação cruzada (gerado)
 ├── src/
 │   ├── run_experiments.py      # preparação, modelos e avaliação (os notebooks importam daqui)
 │   ├── analise_sensibilidade.py
@@ -79,6 +82,7 @@ A apresentação de 12/12 fica em `docs/` e é publicada pelo GitHub Pages: http
 - No fim, um apêndice sobre o repositório: o diário sessão a sessão, onde fica cada arquivo, cada tratamento com o trecho real do código (arquivo e linha), as etapas de execução e cada item do enunciado com o slide correspondente. Esses trechos e contagens são lidos do repositório por `src/exportar_web.py`.
 - Os gráficos e tabelas leem os arquivos de `results/` e a base, sem números digitados à mão.
 - O slide 18 é um simulador: mexendo nos controles, a página calcula a probabilidade de cada situação no navegador. O modelo da demo é a Regressão Logística do cenário B (macro-F1 de 0,684 na validação cruzada), não a Random Forest final, porque os pesos de uma regressão cabem num arquivo pequeno e a conta é fácil de refazer em JavaScript. Ao abrir o slide, a página confere 25 alunos do treino contra as probabilidades do scikit-learn.
+- **Simulação de uso** (`docs/uso.html`, link no slide 18 e no último): a coordenação no início do 2º semestre escolhe o curso e quantos alunos consegue atender, e o modelo ordena a turma pelo risco de evasão. Cada aluno tem uma ficha com encaminhamento sugerido e um "e se" (mais aprovações, mensalidade em dia). O botão "Revelar o que aconteceu" mostra quantas evasões a fila encontrou, comparado a chamar por sorteio. São os 3.539 alunos do treino com risco calculado por validação cruzada, então cada aluno foi previsto por um modelo que não o viu; o teste não aparece.
 - Funciona sem internet: basta abrir `docs/index.html` no navegador.
 
 Para regenerar `docs/dados.js` depois de rodar os experimentos:

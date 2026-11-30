@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação de uso · Quem vai evadir?</title>
+<meta name="description" content="Simulação de como a coordenação de curso usaria o modelo de evasão no início do 2º semestre, com alunos reais da base e risco calculado por validação cruzada.">
+<link rel="stylesheet" href="uso.css">
+</head>
+<body>
+<header class="topo">
+  <a class="volta" href="./#18">← Apresentação</a>
+  <span class="fraco">Projeto prático · Machine Learning · 2026/2</span>
+</header>
+
+<main class="folha">
+  <p class="kicker">Simulação de uso</p>
+  <h1>A coordenação no início do 2º semestre</h1>
+  <p class="lead">As notas do 1º semestre acabaram de sair. A equipe de apoio não consegue conversar com todo mundo,
+    então usa o modelo para decidir <span class="marca">quem chamar primeiro</span>. Como os alunos são de turmas antigas,
+    aqui dá para fazer o que a coordenação real não pode: <b>conferir o que aconteceu depois</b>.</p>
+
+  <ol class="passos-uso">
+    <li><b>1</b><span>Escolha o curso e quantos alunos a equipe consegue atender.</span></li>
+    <li><b>2</b><span>O modelo ordena a turma pelo risco de evasão. Clique num aluno para ver a ficha e testar "e se".</span></li>
+    <li><b>3</b><span>Revele o que aconteceu e veja quantas evasões a fila encontrou, comparado a chamar alunos por sorteio.</span></li>
+  </ol>
+
+  <section class="painel controles-uso" aria-label="Controles">
+    <label class="campo">
+      <span>Curso</span>
+      <select id="curso"></select>
+    </label>
+    <label class="campo largo">
+      <span>A equipe atende <b id="cap-n">0</b> alunos <span class="fraco" id="cap-pct"></span></span>
+      <input id="capacidade" type="range" min="1" max="100" value="10">
+    </label>
+    <button id="revelar" class="botao" aria-pressed="false">Revelar o que aconteceu</button>
+  </section>
+
+  <section class="kpis" aria-live="polite">
+    <div class="kpi"><span class="rot">Alunos no curso</span><span class="val num" id="k-turma">—</span><span class="sub" id="k-turma-sub"></span></div>
+    <div class="kpi"><span class="rot">Chamados pela fila</span><span class="val num" id="k-chamados">—</span><span class="sub">os de maior risco</span></div>
+    <div class="kpi oculto-ate"><span class="rot">Evadiram entre os chamados</span><span class="val num evadiu" id="k-prec">?</span><span class="sub" id="k-prec-sub">revele para ver</span></div>
+    <div class="kpi oculto-ate"><span class="rot">Evasões encontradas</span><span class="val num" id="k-rec">?</span><span class="sub" id="k-rec-sub">revele para ver</span></div>
+  </section>
+
+  <div class="grade-uso">
+    <div class="coluna-principal">
+      <section class="painel">
+        <h2>Fila de acompanhamento</h2>
+        <p class="fraco nota-tab">Ordenada pelo risco de evasão. Os motivos são os atributos que mais puxam o risco para cima ou para baixo em relação ao aluno típico.</p>
+        <div class="rolagem">
+          <table class="fila">
+            <thead><tr>
+              <th>#</th><th>Aluno</th><th class="esconde-m">Curso</th><th>1º sem.</th><th class="esconde-m">Nota</th>
+              <th>Risco<span class="esconde-m"> de evasão</span></th><th class="esconde-m">Por quê</th><th class="col-real">Aconteceu</th>
+            </tr></thead>
+            <tbody id="fila"></tbody>
+          </table>
+        </div>
+        <button id="mais" class="botao fino">Mostrar mais</button>
+      </section>
+
+      <section class="painel">
+        <h2>Quantas evasões a fila encontra?</h2>
+        <p class="fraco nota-tab">Linha cheia: chamando na ordem do modelo. Tracejada: chamando por sorteio. O ponto é a capacidade escolhida.</p>
+        <div id="curva" class="curva"><p class="trava">Revele o que aconteceu para desenhar a curva.</p></div>
+      </section>
+    </div>
+
+    <aside class="painel ficha" id="ficha" aria-live="polite">
+      <p class="fraco">Clique num aluno da fila para abrir a ficha.</p>
+    </aside>
+  </div>
+
+  <section class="painel cuidados">
+    <h2>Cuidados para usar de verdade</h2>
+    <ul>
+      <li><b>O modelo ajuda a decidir quem chamar primeiro.</b> Quem decide o que fazer com cada aluno é a equipe. Parte dos chamados não ia evadir, então a conversa tem que ser de apoio, nunca de punição ou corte de bolsa.</li>
+      <li><b>"Continua matriculado" é a classe mais difícil.</b> O modelo confunde muito esses alunos com os que evadem (F1 de 0,46 no teste).</li>
+      <li><b>Mensalidade em dia e devedor</b> podem ter sido registrados depois do 1º semestre. Sem eles, o macro-F1 cai cerca de 0,03 (RELATORIO §5.7).</li>
+      <li><b>A base é de uma única instituição em Portugal.</b> Antes de usar em outro lugar, o modelo precisaria ser treinado e avaliado com dados de lá.</li>
+    </ul>
+  </section>
+
+  <section class="painel bastidores">
+    <h2>De onde vêm esses números</h2>
+    <ul>
+      <li>São os <b id="b-n">3539</b> alunos do <b>treino</b>, com dados reais da base da UCI. O conjunto de teste não aparece nesta página.</li>
+      <li>O risco de cada aluno na fila vem de <b>validação cruzada</b> (as mesmas 5 partições do projeto). Quem calculou o risco de um aluno foi um modelo treinado sem ele, então "o que aconteceu" não está inflado.</li>
+      <li>O modelo é a <b>Regressão Logística do cenário B</b> (macro-F1 <span id="b-f1">0,684</span> na validação), a mesma do simulador da apresentação. Ela empatou com a Random Forest final e dá para rodar no navegador.</li>
+      <li>O "e se" da ficha usa essa regressão treinada com todo o treino. Por isso o risco "agora" da ficha pode diferir um pouco do risco da fila.</li>
+      <li>Gerado por <code>src/exportar_web.py</code> (função <code>turma_uso</code>) em <code>docs/uso_dados.js</code>.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="dados.js"></script>
+<script src="uso_dados.js"></script>
+<script src="modelo.js"></script>
+<script src="uso.js"></script>
+</body>
+</html>

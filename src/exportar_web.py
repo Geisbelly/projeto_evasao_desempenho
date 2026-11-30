@@ -6,6 +6,9 @@ A página em docs/ (GitHub Pages) não roda Python, então:
   os pesos e os parâmetros da preparação vão para um JSON e a página faz a conta em JavaScript;
 - os gráficos usam os arquivos de results/, sem números digitados à mão.
 
+Também gera docs/uso_dados.js, os alunos do treino com risco por validação cruzada,
+para a página de simulação de uso (docs/uso.html).
+
 O conjunto de teste NÃO é usado para nada aqui além de ler results/final_test.json,
 que já foi gerado por run_experiments.py.
 
@@ -174,7 +177,7 @@ ARQUIVOS = [
     ("results/experiment_metadata.json", "Atributos de cada cenário, sementes e configuração.", "run_experiments.py", "reprodutibilidade"),
     ("results/sensibilidade_cv.csv", "Resultados da análise de sensibilidade.", "analise_sensibilidade.py", "avaliação honesta"),
     ("results/versao_1/", "A primeira execução, mantida para comparar com a versão atual.", "versão antiga do script", "DIARIO.md (tentativas)"),
-    ("docs/", "Esta apresentação, publicada pelo GitHub Pages: index.html, estilo.css, app.js, modelo.js e dados.js.", "exportar_web.py gera dados.js", "apresentação"),
+    ("docs/", "Esta apresentação (index.html) e a simulação de uso (uso.html), publicadas pelo GitHub Pages.", "exportar_web.py gera dados.js e uso_dados.js", "apresentação"),
 ]
 
 
@@ -315,6 +318,35 @@ def exportar_modelo(B, y, idx_train):
     return modelo, conferencia, base
 
 
+def turma_uso(B, y, idx_train, params):
+    """Alunos do treino para a página de simulação de uso (docs/uso.html).
+
+    A probabilidade de cada aluno vem de validação cruzada (cross_val_predict, mesmas
+    5 partições do projeto): quem calcula o risco de um aluno é um modelo que não o viu.
+    Assim a página pode mostrar "o que aconteceu de verdade" sem números inflados e sem
+    tocar no conjunto de teste.
+    """
+    from sklearn.model_selection import cross_val_predict
+    Xtr, ytr = B.loc[idx_train], y.loc[idx_train]
+    model, _ = rx.model_specs()["LogisticRegression"]
+    pipe = rx.make_pipeline(Xtr, model).set_params(**params)
+    cv = rx.StratifiedKFold(n_splits=5, shuffle=True, random_state=rx.RANDOM_STATE)
+    proba = cross_val_predict(pipe, Xtr, ytr, cv=cv, method="predict_proba", n_jobs=-1)
+    classes = sorted(ytr.unique())
+    bruto = Xtr.copy()
+    bruto[rx.GRADE_1ST] = bruto[rx.GRADE_1ST].fillna(0)  # a página refaz a troca 0 -> ausente
+    linhas = [[int(v) if float(v).is_integer() else round(float(v), 2) for v in r] for r in bruto.to_numpy()]
+    return {
+        "aviso": "Alunos do treino; risco por validação cruzada. O teste não é usado.",
+        "colunas": list(Xtr.columns),
+        "rotulos": {c: rotulo(c) for c in Xtr.columns},
+        "classes": classes,
+        "linhas": linhas,
+        "real": [classes.index(v) for v in ytr],
+        "proba": np.round(proba, 3).tolist(),
+    }
+
+
 def main():
     X, y = rx.load_data()
     A, B, first_sem, second_sem = rx.feature_sets(X)
@@ -366,6 +398,12 @@ def main():
     )
     (DOCS / "dados.js").write_text(conteudo, encoding="utf-8")
     print(f"docs/dados.js: {len(conteudo) / 1024:.0f} KB, {len(modelo['atributos'])} atributos no modelo")
+
+    turma = turma_uso(B, y, idx_train, modelo["parametros"])
+    uso = ("// Gerado por src/exportar_web.py. Não edite à mão.\n"
+           f"window.TURMA = {json.dumps(turma, ensure_ascii=False, separators=(',', ':'))};\n")
+    (DOCS / "uso_dados.js").write_text(uso, encoding="utf-8")
+    print(f"docs/uso_dados.js: {len(uso) / 1024:.0f} KB, {len(turma['linhas'])} alunos do treino")
 
 
 if __name__ == "__main__":
