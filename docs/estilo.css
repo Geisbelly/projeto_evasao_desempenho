@@ -158,6 +158,8 @@ svg text { font-family: var(--sans); }
 }
 #notas.aberto { transform: none; }
 #notas b { color: #ffc43d; }
+body.curto #contador { color: var(--azul); font-weight: 700; }
+body.curto #progresso { background: var(--azul); }
 #dica { position: fixed; top: 12px; right: 16px; z-index: 25; font: 14px var(--sans); color: rgba(255,255,255,.55); }
 .alvo-clique { position: absolute; top: 0; bottom: 0; width: 120px; z-index: 4; cursor: pointer; }
 

@@ -666,6 +666,11 @@
       errado: ["O teste era usado 8 vezes, uma por modelo", "<code>Marital Status</code> com S maiúsculo: a coluna caía sem erro, e o cenário A ficava com 23 atributos", "Códigos tratados como número", "Nota 0 tratada como a nota mais baixa", "Árvore e SVM sem busca: a árvore decorava o treino (0,57)"],
       decidimos: ["Comparar só na validação cruzada; só o modelo final vai ao teste", "Corrigir o nome, one-hot nos 9 códigos, nota 0 → ausente", "Busca de hiperparâmetros nos 4 modelos", "Notebook reescrito em ordem, importando o script"],
     },
+    {
+      tentamos: ["Incorporar a revisão do Keven (PR #1)", "Apresentação e simulação de uso no GitHub Pages", "Conferir números, datas e nomes contra o enunciado"],
+      errado: ["Bootstrap citado no relatório sem código", "Random Forest com <code>n_jobs=-1</code>: o macro-F1 mudava na 3ª casa a cada execução", "Frases de \"teste usado uma vez\" contradizendo a versão 1", "26 slides davam 18 min para 10 min"],
+      decidimos: ["Script do bootstrap: IC 0,636–0,702", "<code>n_jobs=1</code> na sensibilidade; o script principal fica como está para não reavaliar o teste", "Simulação de uso com o treino e validação cruzada, sem o teste", "Versão de 10 min com 12 slides (tecla C)"],
+    },
   ];
   function mostraSessao(i) {
     document.querySelectorAll("#sessoes .botao").forEach((b, k) => b.classList.toggle("on", k === i));
@@ -821,7 +826,30 @@
 
   // ---------- navegação ----------
   const slides = [...document.querySelectorAll(".slide")];
+  // Roteiro de 10 minutos (tecla C ou ?curto na URL): só os slides essenciais, com o tempo de cada um.
+  // Problema, decisão mais difícil e resultado, que é o que o enunciado pede na apresentação.
+  const ROTEIRO = [
+    ["capa", 20], ["classes", 40], ["cenarios", 45], ["zero", 50], ["preparacao", 50], ["cofre", 90],
+    ["halteres", 50], ["teste", 50], ["sensibilidade", 40], ["simulador", 90], ["limites", 40], ["fim", 20],
+  ].map(([id, seg]) => ({ i: slides.findIndex(s => s.dataset.id === id), seg })).filter(r => r.i >= 0);
+  const TOTAL_ROTEIRO = ROTEIRO.reduce((a, r) => a + r.seg, 0);
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  let curto = /[?&]curto\b/.test(location.search);
   let atual = -1;
+  function rotulo() {
+    const s = slides[atual];
+    const k = ROTEIRO.findIndex(r => r.i === atual);
+    if (!curto) {
+      $("#contador").textContent = `${atual + 1} / ${slides.length}`;
+      $("#progresso").style.width = ((atual + 1) / slides.length * 100) + "%";
+      $("#notas").innerHTML = s.dataset.notas || "";
+      return;
+    }
+    const ate = ROTEIRO.slice(0, k + 1).reduce((a, r) => a + r.seg, 0);
+    $("#contador").textContent = k >= 0 ? `${k + 1} / ${ROTEIRO.length} · ${mmss(ate)} de ${mmss(TOTAL_ROTEIRO)}` : `fora do roteiro · ${atual + 1} / ${slides.length}`;
+    $("#progresso").style.width = (k >= 0 ? ate / TOTAL_ROTEIRO * 100 : 0) + "%";
+    $("#notas").innerHTML = (k >= 0 ? `<b>Roteiro de 10 min: ${ROTEIRO[k].seg} s.</b> ` : "<b>Fora do roteiro de 10 min.</b> ") + (s.dataset.notas || "");
+  }
   function vai(i) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (i === atual) return;
@@ -830,20 +858,33 @@
     const s = slides[i];
     s.classList.remove("ativo"); void s.offsetWidth; s.classList.add("ativo");
     try { (montar[s.dataset.id] || (() => {}))(); } catch (e) { console.error(e); }
-    $("#contador").textContent = `${i + 1} / ${slides.length}`;
-    $("#progresso").style.width = ((i + 1) / slides.length * 100) + "%";
-    $("#notas").innerHTML = s.dataset.notas || "";
-    history.replaceState(null, "", "#" + (i + 1));
+    rotulo();
+    history.replaceState(null, "", location.pathname + (curto ? "?curto" : "") + "#" + (i + 1));
   }
-  const proximo = () => vai(atual + 1), anterior = () => vai(atual - 1);
+  const proximo = () => {
+    if (!curto) return vai(atual + 1);
+    const r = ROTEIRO.find(r => r.i > atual); if (r) vai(r.i);
+  };
+  const anterior = () => {
+    if (!curto) return vai(atual - 1);
+    const r = [...ROTEIRO].reverse().find(r => r.i < atual); if (r) vai(r.i);
+  };
+  function alternaCurto() {
+    curto = !curto;
+    document.body.classList.toggle("curto", curto);
+    rotulo();
+    history.replaceState(null, "", location.pathname + (curto ? "?curto" : "") + "#" + (atual + 1));
+  }
+  document.body.classList.toggle("curto", curto);
   document.addEventListener("keydown", e => {
     const t = e.target.tagName;
     if (t === "INPUT" || t === "SELECT") return;
     if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); proximo(); }
     else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
-    else if (e.key === "Home") vai(0);
-    else if (e.key === "End") vai(slides.length - 1);
+    else if (e.key === "Home") vai(curto ? ROTEIRO[0].i : 0);
+    else if (e.key === "End") vai(curto ? ROTEIRO[ROTEIRO.length - 1].i : slides.length - 1);
     else if (e.key.toLowerCase() === "n") $("#notas").classList.toggle("aberto");
+    else if (e.key.toLowerCase() === "c") alternaCurto();
     else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
   });
   $("#avanca").onclick = proximo; $("#volta").onclick = anterior;

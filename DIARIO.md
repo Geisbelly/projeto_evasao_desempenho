@@ -138,3 +138,49 @@ Já existia uma primeira execução do script, feita em 22/10 e agora guardada e
 1. Conferir se a base foi utilizada como exemplo ou conteúdo nas aulas e se as datas e os participantes registrados estão corretos.
 2. Revisar com o grupo o relatório e as decisões desta sessão.
 3. Preparar a apresentação de 12/12: o problema, a decisão mais difícil (corrigir a avaliação e explicitar a consulta histórica do teste) e os resultados.
+
+
+## Sessão 3 — Revisão do grupo, apresentação e conferência final
+
+**Data:** 30-11-2026
+
+**Participantes:** Geisbelly e Keven.
+
+### 1. Objetivo da sessão
+
+Incorporar a revisão do Keven, montar a apresentação de 12/12 e conferir o repositório inteiro contra o enunciado antes da entrega de 07/12.
+
+### 2. O que foi feito
+
+- **Revisão do Keven (PR #1):** o relatório e o diário passaram a dizer com clareza que a divisão de teste já tinha sido consultada na versão 1 e que a validação cruzada não é aninhada. Também entraram a data em que a base foi apresentada ao professor (22/10) e um intervalo por bootstrap para o macro-F1 do teste.
+- **Apresentação** em `docs/`, publicada no GitHub Pages. Tem 26 slides, com os dados, o tratamento, a decisão sobre o teste, os resultados, os desafios e um apêndice sobre o repositório. O slide 18 é um simulador que calcula a previsão no navegador.
+- **Simulação de uso** (`docs/uso.html`): a coordenação escolhe o curso e quantos alunos consegue atender, chama os de maior risco e depois confere quantos evadiram de fato.
+- **Conferência final:** revisamos números, datas e nomes em todos os arquivos e corrigimos o que estava diferente.
+
+### 3. O que tentamos e o que deu errado
+
+- **O envio da apresentação foi recusado.** O PR de revisão tinha sido juntado ao `main` enquanto a apresentação era feita. Refizemos os commits sobre a versão nova e geramos os números de novo, para a apresentação mostrar o texto revisado.
+- **O bootstrap não tinha código.** O relatório citava o intervalo de 0,636 a 0,701, mas nada no repositório fazia essa conta. Escrevemos `src/bootstrap_teste.py`, que reamostra as 885 previsões já salvas. O resultado foi 0,636 a 0,702, e o relatório foi corrigido.
+- **A Random Forest não repetia o resultado.** O notebook 02 mostrava 0,663 e o CSV mostrava 0,662. Rodando de novo, mudava também o cenário A. Com `n_jobs=-1`, a floresta soma as probabilidades das árvores em paralelo, numa ordem que varia. A diferença é de 1e-16, mas troca a classe quando há empate. Com `n_jobs=1`, duas execuções seguidas deram o mesmo arquivo.
+- **Sobraram frases dizendo que o teste foi usado uma vez só**, o que contradizia a ressalva da versão 1. Estavam no relatório, no aviso do `final_test.json` e no notebook 02.
+- **Nome e data diferentes entre os arquivos.** Aparecia "Kevin" em alguns lugares e "Keven" em outros. A primeira execução aparecia como 22/10 em uns arquivos e 26/10 em outros. O 26/10 era só a data do primeiro commit.
+- **O download da base na UCI caiu no meio** (`IncompleteRead`) ao gerar os dados da apresentação. Não era erro de código: bastou rodar de novo.
+- **A apresentação não cabia em 10 minutos.** Somando o tempo de cada slide, só até o slide 20 já dava 18 minutos. Vários slides também estouravam o espaço (títulos em duas linhas, tabelas e o terminal) e foram ajustados um a um.
+
+### 4. Decisões e justificativas
+
+- **Random Forest com `n_jobs=1` só na análise de sensibilidade.** No `run_experiments.py` não mexemos, porque mudar o modelo final obrigaria a avaliar no teste de novo. O relatório (§4.6) avisa que, rodando o script principal outra vez, o macro-F1 da floresta pode variar na terceira casa decimal.
+- **Demo com a Regressão Logística, não com a Random Forest.** Os pesos de uma regressão cabem num arquivo pequeno e a conta é fácil de refazer em JavaScript. As duas empataram na validação (0,684 contra 0,695). A página confere 25 alunos contra o scikit-learn.
+- **Simulação de uso sem o teste.** A página usa os alunos do treino, com o risco calculado por validação cruzada, para que "o que aconteceu" não fique inflado nem consulte o teste de novo. Comparamos com uma regra simples, chamar quem não aprovou nenhuma disciplina: com o mesmo número de chamados (582), a regra encontra 460 evadidos e o modelo, 554 (RELATORIO §6).
+- **Versão de 10 minutos dentro da apresentação** (tecla C ou `?curto` no endereço): 12 slides com o problema, a decisão mais difícil e o resultado, somando 9min45. Os outros slides continuam lá para as perguntas.
+
+### 5. Pontos em aberto
+
+- Ainda falta confirmar que a base não foi usada como exemplo ou conteúdo nas aulas.
+- Falta a Maria Antonia revisar o relatório e a apresentação.
+
+### 6. Próximos passos
+
+1. Confirmar com o professor que a base não foi usada em aula.
+2. Ensaiar a versão de 10 minutos com o grupo e dividir quem fala cada parte.
+3. Entregar o link do repositório no Canvas até 07/12.

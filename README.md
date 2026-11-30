@@ -78,6 +78,15 @@ Abra `notebooks/01_analise_e_modelagem.ipynb` e depois `notebooks/02_analise_sen
 A apresentação de 12/12 fica em `docs/` e é publicada pelo GitHub Pages: https://geisbelly.github.io/projeto_evasao_desempenho/
 
 - Navegação: setas ou espaço; `N` abre o roteiro de cada slide; `F` deixa em tela cheia.
+- **Versão de 10 minutos** (tecla `C`, ou abrir com `?curto`: https://geisbelly.github.io/projeto_evasao_desempenho/?curto): as setas passam só por 12 slides e o contador mostra o tempo acumulado. Os outros slides ficam para as perguntas.
+
+  | Slide | Tempo | Parte |
+  |---|---|---|
+  | 1 capa · 2 os dados · 5 a pergunta | 1:45 | o problema |
+  | 6 o zero · 9 preparação | 1:40 | o que os dados pediram |
+  | 11 não escolher pelo teste | 1:30 | a decisão mais difícil |
+  | 13 validação cruzada · 16 teste · 17 sensibilidade | 2:20 | o resultado |
+  | 18 simulador · 20 limitações · 26 fim | 2:30 | demo e fechamento |
 - 26 slides: a base e sua estrutura (blocos de colunas, checagens, amostra da tabela), exploração com tabela de médias, tratamento dos dados (Pipeline de 30 para 127 colunas), busca de hiperparâmetros, resultados, desafios e contornos e limitações.
 - No fim, um apêndice sobre o repositório: o diário sessão a sessão, onde fica cada arquivo, cada tratamento com o trecho real do código (arquivo e linha), as etapas de execução e cada item do enunciado com o slide correspondente. Esses trechos e contagens são lidos do repositório por `src/exportar_web.py`.
 - Os gráficos e tabelas leem os arquivos de `results/` e a base, sem números digitados à mão.

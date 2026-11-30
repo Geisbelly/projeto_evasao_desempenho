@@ -288,6 +288,16 @@ Também se mostrou importante olhar os dados antes de modelar. Tratar a nota 0 c
 
 Por fim, um bom desempenho agregado esconde erros relevantes: um terço dos evadidos não foi encontrado, e a classe *Enrolled* continua mal resolvida. Qualquer uso prático precisaria escolher, junto com a instituição, o equilíbrio entre deixar de encontrar estudantes em risco e gerar alertas falsos.
 
+**Simulação de uso.** Para ilustrar esse equilíbrio, a página `docs/uso.html` simula a coordenação no início do 2º semestre: ela ordena os 3.539 estudantes do treino pela probabilidade de evasão e chama os primeiros da fila. A probabilidade vem da Regressão Logística do cenário B calculada por validação cruzada (`cross_val_predict`, mesmas 5 partições), então cada estudante é previsto por um modelo que não o viu, e o teste não é usado. Os números abaixo são os mesmos da página (`src/exportar_web.py`, função `turma_uso`):
+
+| Equipe atende | Chamados | Evadiram entre os chamados | Evadidos encontrados (de 1.137) | Por sorteio |
+|---|---|---|---|---|
+| 10% da turma | 354 | 343 (97%) | 30% | ~114 |
+| 20% da turma | 708 | 646 (91%) | 57% | ~228 |
+| 30% da turma | 1.062 | 842 (79%) | 74% | ~341 |
+
+O começo da fila é formado sobretudo por estudantes sem nenhuma aprovação no 1º semestre (76% dos 354 primeiros), um caso que a coordenação identificaria sem modelo. Por isso comparamos com essa regra simples: chamar os 582 estudantes sem aprovação encontra 460 evadidos, enquanto os 582 primeiros da fila do modelo incluem 554. O ganho do modelo está em ordenar os casos menos óbvios. Como os hiperparâmetros foram escolhidos nas mesmas partições, esses números podem estar um pouco otimistas.
+
 ## 7. Limitações e uso responsável
 
 **Origem dos dados:** a base corresponde a uma única instituição de Portugal. Os resultados não representam necessariamente a realidade de outras instituições ou países.
