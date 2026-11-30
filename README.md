@@ -2,6 +2,8 @@
 
 Projeto prático de Machine Learning — 2026/2
 
+**Apresentação (com simulador do modelo):** https://geisbelly.github.io/projeto_evasao_desempenho/
+
 ## Pergunta de pesquisa
 Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situação acadêmica posterior dos estudantes, e quanto esse desempenho acrescenta à capacidade preditiva de modelos de Machine Learning?
 
@@ -28,9 +30,14 @@ Qual é a relação entre o desempenho acadêmico no primeiro semestre e a situa
 ├── notebooks/
 │   ├── 01_analise_e_modelagem.ipynb     # exploração, modelos e teste final
 │   └── 02_analise_sensibilidade.ipynb   # verificações depois do teste (só validação cruzada)
+├── docs/                       # apresentação (GitHub Pages)
+│   ├── index.html
+│   ├── estilo.css, app.js, modelo.js
+│   └── dados.js                # gerado por src/exportar_web.py
 ├── src/
 │   ├── run_experiments.py      # preparação, modelos e avaliação (os notebooks importam daqui)
-│   └── analise_sensibilidade.py
+│   ├── analise_sensibilidade.py
+│   └── exportar_web.py         # exporta números e modelo da demo para docs/dados.js
 └── results/
     ├── cv_comparison.csv       # validação cruzada: 4 modelos × 2 cenários
     ├── cv_fold_scores.csv      # macro-F1 de cada partição
@@ -60,6 +67,19 @@ Para executar o notebook:
 jupyter notebook
 ```
 Abra `notebooks/01_analise_e_modelagem.ipynb` e depois `notebooks/02_analise_sensibilidade.ipynb`, executando as células em ordem.
+
+## Apresentação
+A apresentação de 12/12 fica em `docs/` e é publicada pelo GitHub Pages: https://geisbelly.github.io/projeto_evasao_desempenho/
+
+- Navegação: setas ou espaço; `N` abre o roteiro de cada slide; `F` deixa em tela cheia.
+- Os gráficos leem os arquivos de `results/`, sem números digitados à mão.
+- O slide 13 é um simulador: mexendo nos controles, a página calcula a probabilidade de cada situação no navegador. O modelo da demo é a Regressão Logística do cenário B (macro-F1 de 0,684 na validação cruzada), não a Random Forest final, porque os pesos de uma regressão cabem num arquivo pequeno e a conta é fácil de refazer em JavaScript. Ao abrir o slide, a página confere 25 alunos do treino contra as probabilidades do scikit-learn.
+- Funciona sem internet: basta abrir `docs/index.html` no navegador.
+
+Para regenerar `docs/dados.js` depois de rodar os experimentos:
+```bash
+python src/exportar_web.py
+```
 
 ## Desenho metodológico
 - Alvo multiclasse: `Dropout` (evadiu), `Enrolled` (matriculado) e `Graduate` (concluiu).
